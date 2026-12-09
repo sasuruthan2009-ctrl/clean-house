@@ -101,7 +101,10 @@ class GeolocatorLocationService implements LocationService {
     required double latitude,
     required double longitude,
   }) async {
-    final placemarks = await placemarkFromCoordinates(latitude, longitude);
+    final placemarks = await Geocoding().placemarkFromCoordinates(
+      latitude,
+      longitude,
+    );
     if (placemarks.isEmpty) {
       throw const NotFoundFailure('No address found for coordinates.');
     }
