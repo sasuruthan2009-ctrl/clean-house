@@ -57,11 +57,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _AuthHeroHeader(
+            const _AuthHeroHeader(
               imageAsset: 'assets/images/auth-signin-hero.jpg',
-              onBack: () => context.canPop()
-                  ? context.pop()
-                  : context.go(AppRoutes.home),
             ),
             Transform.translate(
               offset: const Offset(0, -24),
@@ -263,11 +260,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 class _AuthHeroHeader extends StatelessWidget {
   const _AuthHeroHeader({
     required this.imageAsset,
-    required this.onBack,
   });
 
   final String imageAsset;
-  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -290,33 +285,6 @@ class _AuthHeroHeader extends StatelessWidget {
                   Colors.transparent,
                   scheme.surface.withValues(alpha: 0.85),
                 ],
-              ),
-            ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(ChSpacing.pageMargin),
-                child: Material(
-                  color: scheme.surfaceContainer,
-                  shape: CircleBorder(
-                    side: BorderSide(color: scheme.outlineVariant),
-                  ),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: onBack,
-                    child: SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: Icon(
-                        Icons.chevron_left,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ),
               ),
             ),
           ),

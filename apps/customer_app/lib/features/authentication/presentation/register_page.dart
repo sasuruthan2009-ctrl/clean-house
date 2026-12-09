@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
 import '../domain/auth_provider.dart';
+import 'widgets/password_strength_indicator.dart';
 
 class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
@@ -23,7 +24,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   bool _obscurePassword = true;
   bool _isLoading = false;
   String? _errorText;
-  String _passwordValue = '';
+  PasswordStrength _passwordStrength = PasswordStrength.empty;
 
   @override
   void dispose() {
@@ -32,21 +33,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
-  }
-
-  int _passwordScore(String val) {
-    if (val.isEmpty) return 0;
-    var score = 0;
-    if (val.length >= 6) score++;
-    if (val.length >= 8 &&
-        RegExp(r'[A-Z]').hasMatch(val) &&
-        RegExp(r'[0-9]').hasMatch(val)) {
-      score++;
-    }
-    if (val.length >= 10 && RegExp(r'[^A-Za-z0-9]').hasMatch(val)) {
-      score++;
-    }
-    return score;
   }
 
   Future<void> _submit() async {
@@ -80,13 +66,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final score = _passwordScore(_passwordValue);
-    final strengthLabel = switch (score) {
-      0 => 'Use 8+ chars',
-      1 => 'Weak',
-      2 => 'Medium',
-      _ => 'Strong',
-    };
 
     return Scaffold(
       backgroundColor: scheme.surface,
@@ -94,11 +73,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _RegisterHeroHeader(
-              onBack: () => context.canPop()
-                  ? context.pop()
-                  : context.go(AppRoutes.login),
-            ),
+            const _RegisterHeroHeader(),
             Transform.translate(
               offset: const Offset(0, -24),
               child: Container(
@@ -173,7 +148,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     TextFormField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
-                      onChanged: (v) => setState(() => _passwordValue = v),
+                      onChanged: (v) => setState(
+                        () => _passwordStrength =
+                            PasswordStrengthEvaluator.evaluate(v),
+                      ),
                       decoration: InputDecoration(
                         hintText: 'Create a password',
                         prefixIcon: const Icon(Icons.lock_outline),
@@ -190,35 +168,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       ),
                     ),
                     const SizedBox(height: ChSpacing.gutterSm),
-                    Row(
-                      children: [
-                        for (var i = 1; i <= 3; i++)
-                          Expanded(
-                            child: Container(
-                              height: 4,
-                              margin: EdgeInsets.only(right: i < 3 ? 4 : 12),
-                              decoration: BoxDecoration(
-                                borderRadius: ChRadius.fullAll,
-                                color: score >= i
-                                    ? (score == 1
-                                        ? scheme.error
-                                        : (score == 2
-                                            ? scheme.secondary
-                                            : scheme.primary))
-                                    : scheme.surfaceContainerHigh,
-                              ),
-                            ),
-                          ),
-                        Text(
-                          strengthLabel,
-                          style: ChTypography.labelSmall(
-                            color: score == 1
-                                ? scheme.error
-                                : scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
+                    PasswordStrengthIndicator(strength: _passwordStrength),
                     const SizedBox(height: ChSpacing.gutterLg),
                     Text(
                       'Confirm Password',
@@ -311,9 +261,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 }
 
 class _RegisterHeroHeader extends StatelessWidget {
-  const _RegisterHeroHeader({required this.onBack});
-
-  final VoidCallback onBack;
+  const _RegisterHeroHeader();
 
   @override
   Widget build(BuildContext context) {
@@ -339,33 +287,6 @@ class _RegisterHeroHeader extends StatelessWidget {
                   Colors.transparent,
                   scheme.surface.withValues(alpha: 0.85),
                 ],
-              ),
-            ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(ChSpacing.pageMargin),
-                child: Material(
-                  color: scheme.surfaceContainer,
-                  shape: CircleBorder(
-                    side: BorderSide(color: scheme.outlineVariant),
-                  ),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: onBack,
-                    child: SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: Icon(
-                        Icons.chevron_left,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ),
               ),
             ),
           ),

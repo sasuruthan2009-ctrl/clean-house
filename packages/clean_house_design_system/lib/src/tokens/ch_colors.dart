@@ -50,6 +50,12 @@ abstract final class ChColors {
   static const Color darkOutlineVariant = Color(0xFF444748);
   static const Color darkScrim = Color(0xFF000000);
 
+  // Password strength semantic tokens
+  static const Color strengthWeak = Color(0xFFE05252);
+  static const Color strengthMedium = Color(0xFFE99A42);
+  static const Color strengthStrong = Color(0xFF39865A);
+  static const Color strengthInactiveDark = Color(0xFF363636);
+
   static const ColorScheme lightScheme = ColorScheme(
     brightness: Brightness.light,
     primary: lightPrimary,

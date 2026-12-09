@@ -14,3 +14,4 @@ export 'src/models/user_role.dart';
 export 'src/models/worker_models.dart';
 export 'src/services/theme_preference_repository.dart';
 export 'src/utils/currency_formatter.dart';
+export 'src/utils/password_strength.dart';
