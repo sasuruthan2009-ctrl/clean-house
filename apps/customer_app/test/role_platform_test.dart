@@ -162,6 +162,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ElevatedButton, 'Create Account'));
     await tester.pumpAndSettle();
-    expect(find.text('Passwords do not match.'), findsOneWidget);
+    expect(
+      find.text("Passwords don't match. Please try again."),
+      findsOneWidget,
+    );
   });
 }

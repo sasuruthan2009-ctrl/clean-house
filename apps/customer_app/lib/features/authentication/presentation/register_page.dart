@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../data/auth_error_mapper.dart';
 import '../domain/auth_provider.dart';
+import 'widgets/auth_error_banner.dart';
 import 'widgets/password_strength_indicator.dart';
 
 class RegisterPage extends ConsumerStatefulWidget {
@@ -25,6 +27,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   bool _obscurePassword = true;
   bool _isLoading = false;
   String? _errorText;
+  bool _isNetworkError = false;
   PasswordStrength _passwordStrength = PasswordStrength.empty;
 
   @override
@@ -37,14 +40,19 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   }
 
   Future<void> _submit() async {
+    if (_isLoading) return;
     if (_passwordController.text != _confirmController.text) {
-      setState(() => _errorText = 'Passwords do not match.');
+      setState(() {
+        _errorText = AuthErrorMapper.passwordMismatchMessage;
+        _isNetworkError = false;
+      });
       return;
     }
 
     setState(() {
       _isLoading = true;
       _errorText = null;
+      _isNetworkError = false;
     });
 
     try {
@@ -56,10 +64,23 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       if (!mounted) return;
       TextInput.finishAutofillContext();
       if (res.errorMessage != null) {
-        setState(() => _errorText = res.errorMessage);
+        setState(() {
+          _errorText = res.errorMessage;
+          _isNetworkError = false;
+        });
       }
     } on AppFailure catch (e) {
-      setState(() => _errorText = e.message);
+      if (!mounted) return;
+      setState(() {
+        _errorText = e.message;
+        _isNetworkError = e is NetworkFailure;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorText = AuthErrorMapper.unexpectedServerMessage;
+        _isNetworkError = false;
+      });
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -213,9 +234,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     ),
                     if (_errorText != null) ...[
                       const SizedBox(height: ChSpacing.gutterMd),
-                      Text(
-                        _errorText!,
-                        style: ChTypography.bodySmall(color: scheme.error),
+                      AuthErrorBanner(
+                        message: _errorText!,
+                        isNetworkError: _isNetworkError,
+                        onRetry: _isNetworkError ? _submit : null,
+                        isRetrying: _isLoading,
                       ),
                     ],
                     const SizedBox(height: ChSpacing.gutterXl),

@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../data/auth_error_mapper.dart';
 import '../domain/auth_provider.dart';
+import 'widgets/auth_error_banner.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -23,6 +25,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   bool _rememberMe = true;
   bool _isLoading = false;
   String? _errorText;
+  bool _isNetworkError = false;
 
   @override
   void dispose() {
@@ -32,9 +35,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Future<void> _submit() async {
+    if (_isLoading) return;
     setState(() {
       _isLoading = true;
       _errorText = null;
+      _isNetworkError = false;
     });
     try {
       await ref.read(authSessionProvider.notifier).signIn(
@@ -43,7 +48,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           );
       TextInput.finishAutofillContext();
     } on AppFailure catch (e) {
-      setState(() => _errorText = e.message);
+      if (!mounted) return;
+      setState(() {
+        _errorText = e.message;
+        _isNetworkError = e is NetworkFailure;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorText = AuthErrorMapper.unexpectedServerMessage;
+        _isNetworkError = false;
+      });
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -95,27 +110,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     ),
                     const SizedBox(height: ChSpacing.section),
                     if (_errorText != null) ...[
-                      ChCard(
-                        backgroundColor: scheme.surfaceContainerLow,
-                        padding: const EdgeInsets.all(ChSpacing.gutterMd),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.error_outline,
-                              size: 18,
-                              color: scheme.error,
-                            ),
-                            const SizedBox(width: ChSpacing.gutterSm),
-                            Expanded(
-                              child: Text(
-                                _errorText!,
-                                style: ChTypography.bodySmall(
-                                  color: scheme.error,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                      AuthErrorBanner(
+                        message: _errorText!,
+                        isNetworkError: _isNetworkError,
+                        onRetry: _isNetworkError ? _submit : null,
+                        isRetrying: _isLoading,
                       ),
                       const SizedBox(height: ChSpacing.gutterMd),
                     ],

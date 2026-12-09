@@ -2,6 +2,7 @@ import 'package:clean_house_core/clean_house_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/auth_models.dart';
+import 'auth_error_mapper.dart';
 import 'guest_session_repository.dart';
 
 abstract interface class AuthRepository {
@@ -27,7 +28,11 @@ class SupabaseAuthRepository implements AuthRepository {
   final SupabaseConfig _config;
   final GuestSessionRepository _guestRepo;
 
+  static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
   bool get _hasClient => _config.isConfigured;
+
+  bool _isValidEmail(String email) => _emailPattern.hasMatch(email);
 
   @override
   Stream<AuthChangeEvent> authEvents() {
@@ -66,14 +71,16 @@ class SupabaseAuthRepository implements AuthRepository {
     required String password,
   }) async {
     final trimmedEmail = email.trim();
-    if (trimmedEmail.isEmpty || password.isEmpty) {
-      throw const ValidationFailure('Email and password are required.');
+    if (!_isValidEmail(trimmedEmail)) {
+      throw const ValidationFailure(AuthErrorMapper.invalidEmailMessage);
+    }
+    if (password.isEmpty) {
+      throw const UnauthorizedFailure(
+        AuthErrorMapper.invalidCredentialsMessage,
+      );
     }
     if (!_hasClient) {
-      throw const ConfigurationFailure(
-        'Authentication requires Supabase configuration (SUPABASE_URL and '
-        'SUPABASE_ANON_KEY).',
-      );
+      throw const NetworkFailure(AuthErrorMapper.networkMessage);
     }
 
     try {
@@ -83,17 +90,16 @@ class SupabaseAuthRepository implements AuthRepository {
       );
       final user = res.user;
       if (user == null || res.session == null) {
-        throw const UnauthorizedFailure('Invalid login credentials.');
+        throw const UnauthorizedFailure(
+          AuthErrorMapper.invalidCredentialsMessage,
+        );
       }
       await _guestRepo.setGuestActive(false);
       return await _resolveAuthenticatedState(user);
     } on AppFailure {
       rethrow;
-    } on AuthException catch (e) {
-      throw UnauthorizedFailure(e.message);
     } catch (e, st) {
-      AppLogger.error('Sign-in failed', error: e, stackTrace: st);
-      throw const NetworkFailure('Unable to sign in right now.');
+      throw AuthErrorMapper.map(e, stackTrace: st);
     }
   }
 
@@ -104,15 +110,14 @@ class SupabaseAuthRepository implements AuthRepository {
     String? fullName,
   }) async {
     final trimmedEmail = email.trim();
-    if (trimmedEmail.isEmpty || password.length < 6) {
-      throw const ValidationFailure(
-        'Enter a valid email and a password of at least 6 characters.',
-      );
+    if (!_isValidEmail(trimmedEmail)) {
+      throw const ValidationFailure(AuthErrorMapper.invalidEmailMessage);
+    }
+    if (password.length < 6) {
+      throw const ValidationFailure(AuthErrorMapper.weakPasswordMessage);
     }
     if (!_hasClient) {
-      throw const ConfigurationFailure(
-        'Client registration requires Supabase configuration.',
-      );
+      throw const NetworkFailure(AuthErrorMapper.networkMessage);
     }
 
     try {
@@ -125,42 +130,38 @@ class SupabaseAuthRepository implements AuthRepository {
       );
       final user = res.user;
       if (user == null) {
-        throw const NetworkFailure('Unable to create client account.');
+        throw const UnknownFailure(AuthErrorMapper.unexpectedServerMessage);
       }
       if (res.session == null) {
         // Email confirmation required; remain unauthenticated until confirmed.
         return const AuthSessionState.unauthenticated(
-          errorMessage:
-              'Account created. Please verify your email before signing in.',
+          errorMessage: AuthErrorMapper.emailConfirmationMessage,
         );
       }
       await _guestRepo.setGuestActive(false);
       return await _resolveAuthenticatedState(user);
-    } on AuthException catch (e) {
-      throw ValidationFailure(e.message);
+    } on AppFailure {
+      rethrow;
     } catch (e, st) {
-      AppLogger.error('Client registration failed', error: e, stackTrace: st);
-      throw const NetworkFailure('Unable to register right now.');
+      throw AuthErrorMapper.map(e, stackTrace: st);
     }
   }
 
   @override
   Future<void> requestPasswordReset(String email) async {
     final trimmed = email.trim();
-    if (trimmed.isEmpty) {
-      throw const ValidationFailure('Please enter your email address.');
+    if (!_isValidEmail(trimmed)) {
+      throw const ValidationFailure(AuthErrorMapper.invalidEmailMessage);
     }
     if (!_hasClient) {
-      throw const ConfigurationFailure(
-        'Password reset requires Supabase configuration.',
-      );
+      throw const NetworkFailure(AuthErrorMapper.networkMessage);
     }
     try {
       await Supabase.instance.client.auth.resetPasswordForEmail(trimmed);
-    } on AuthException catch (e) {
-      throw ValidationFailure(e.message);
-    } catch (_) {
-      throw const NetworkFailure('Unable to send password reset email.');
+    } on AppFailure {
+      rethrow;
+    } catch (e, st) {
+      throw AuthErrorMapper.map(e, stackTrace: st);
     }
   }
 

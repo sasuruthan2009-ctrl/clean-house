@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../data/auth_error_mapper.dart';
 import '../domain/auth_provider.dart';
+import 'widgets/auth_error_banner.dart';
 
 class ForgotPasswordPage extends ConsumerStatefulWidget {
   const ForgotPasswordPage({super.key});
@@ -18,6 +20,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   bool _loading = false;
   String? _message;
   bool _isError = false;
+  bool _isNetworkError = false;
 
   @override
   void dispose() {
@@ -26,23 +29,36 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   }
 
   Future<void> _submit() async {
+    if (_loading) return;
     setState(() {
       _loading = true;
       _message = null;
+      _isNetworkError = false;
     });
     try {
       await ref
           .read(authRepositoryProvider)
           .requestPasswordReset(_emailController.text);
+      if (!mounted) return;
       setState(() {
         _isError = false;
+        _isNetworkError = false;
         _message =
             'If an account exists for that email, a reset link has been sent.';
       });
     } on AppFailure catch (e) {
+      if (!mounted) return;
       setState(() {
         _isError = true;
+        _isNetworkError = e is NetworkFailure;
         _message = e.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isError = true;
+        _isNetworkError = false;
+        _message = AuthErrorMapper.unexpectedServerMessage;
       });
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -83,12 +99,18 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                   ),
                   if (_message != null) ...[
                     const SizedBox(height: ChSpacing.gutterMd),
-                    Text(
-                      _message!,
-                      style: ChTypography.bodySmall(
-                        color: _isError ? scheme.error : scheme.primary,
+                    if (_isError)
+                      AuthErrorBanner(
+                        message: _message!,
+                        isNetworkError: _isNetworkError,
+                        onRetry: _isNetworkError ? _submit : null,
+                        isRetrying: _loading,
+                      )
+                    else
+                      Text(
+                        _message!,
+                        style: ChTypography.bodySmall(color: scheme.primary),
                       ),
-                    ),
                   ],
                   const SizedBox(height: ChSpacing.gutterXl),
                   ChButton(
