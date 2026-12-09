@@ -36,6 +36,8 @@ dependencies:
   shared_preferences: ^2.5.3
   supabase_flutter: ^2.8.4
   url_launcher: ^6.3.1
+  geolocator: ^13.0.2
+  geocoding: ^3.0.0
   clean_house_core:
     path: ../../packages/clean_house_core
   clean_house_design_system:
