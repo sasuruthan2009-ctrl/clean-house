@@ -20,6 +20,8 @@ All files in the root [`stitch-images/`](../stitch-images) directory were extrac
 | `service-detail-1.jpg` | 725,974 | `hero_deep_cleaning_living_room` | Service Detail | Service Detail screen hero header photo ("Spotless modern Indian living room after deep cleaning"). |
 | `service-detail-2.jpg` | 643,822 | `avatar_specialist.jpg` | Service Detail, Booking Tracking | Verified Clean House specialist avatar (e.g., assigned team lead on Service Detail & Booking Tracking). |
 | `booking-tracking-1.jpg` | 789,583 | `tracking_map_rn_colony.jpg` | Booking Tracking | Reference route map preview (`RN Colony`); replace or augment with live map/location widget when implementing tracking. |
+| `auth-signin-hero.jpg` | 788,621 | `auth_signin_hero.jpg` | Sign In (Light & Dark) | Photographic hero header on the customer/worker Sign In screen. |
+| `auth-register-hero.jpg` | 827,138 | `auth_register_hero.jpg` | Create Account (Light & Dark) | Photographic hero header on the client Create Account screen. |
 
 ## Asset Bundling Strategy
 

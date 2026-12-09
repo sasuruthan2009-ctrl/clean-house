@@ -19,10 +19,10 @@ class LoginPage extends ConsumerStatefulWidget {
 class _LoginPageState extends ConsumerState<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _nameController = TextEditingController();
 
   _LoginPortal _portal = _LoginPortal.client;
-  bool _isRegistering = false;
+  bool _obscurePassword = true;
+  bool _rememberMe = true;
   bool _isLoading = false;
   String? _errorText;
 
@@ -30,7 +30,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
-    _nameController.dispose();
     super.dispose();
   }
 
@@ -40,17 +39,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _errorText = null;
     });
     try {
-      final notifier = ref.read(authSessionProvider.notifier);
-      final session = _isRegistering && _portal == _LoginPortal.client
-          ? await notifier.signUpClient(
-              email: _emailController.text,
-              password: _passwordController.text,
-              fullName: _nameController.text,
-            )
-          : await notifier.signIn(
-              email: _emailController.text,
-              password: _passwordController.text,
-            );
+      final session = await ref.read(authSessionProvider.notifier).signIn(
+            email: _emailController.text,
+            password: _passwordController.text,
+          );
 
       if (!mounted) return;
       if (session.role == AppRole.worker) {
@@ -76,124 +68,321 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      appBar: AppBar(title: const Text('Sign In')),
-      body: SafeArea(
-        child: ListView(
-          padding: ChSpacing.pagePadding,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Clean House Access',
-              style: ChTypography.headlineMedium(color: scheme.onSurface),
+            _AuthHeroHeader(
+              imageAsset: 'assets/images/auth-signin-hero.jpg',
+              onBack: () => context.canPop()
+                  ? context.pop()
+                  : context.go(AppRoutes.home),
             ),
-            const SizedBox(height: ChSpacing.gutterXs),
-            Text(
-              'Role permissions are verified by Supabase Auth and backend '
-              'policies—never by client-side selection.',
-              style: ChTypography.bodySmall(color: scheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: ChSpacing.gutterLg),
-            SegmentedButton<_LoginPortal>(
-              segments: const [
-                ButtonSegment(value: _LoginPortal.client, label: Text('Client')),
-                ButtonSegment(value: _LoginPortal.worker, label: Text('Worker')),
-                ButtonSegment(value: _LoginPortal.admin, label: Text('Admin')),
-              ],
-              selected: {_portal},
-              onSelectionChanged: (sel) {
-                setState(() {
-                  _portal = sel.first;
-                  if (_portal != _LoginPortal.client) {
-                    _isRegistering = false;
-                  }
-                  _errorText = null;
-                });
-              },
-            ),
-            const SizedBox(height: ChSpacing.gutterLg),
-            if (_portal == _LoginPortal.admin)
-              ChCard(
-                backgroundColor: scheme.surfaceContainerLow,
-                child: Text(
-                  'Administrator operations are hosted on the separate Clean House '
-                  'Admin Web dashboard with server-verified role access.',
-                  style: ChTypography.bodyMedium(
-                    color: scheme.onSurfaceVariant,
+            Transform.translate(
+              offset: const Offset(0, -24),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(ChRadius.xl),
                   ),
                 ),
-              )
-            else
-              ChCard(
-                elevated: true,
+                padding: const EdgeInsets.fromLTRB(
+                  ChSpacing.pageMargin,
+                  ChSpacing.gutterXl,
+                  ChSpacing.pageMargin,
+                  ChSpacing.section,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (_portal == _LoginPortal.worker) ...[
+                    Text(
+                      'Welcome back',
+                      style: ChTypography.headlineLarge(
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: ChSpacing.gutterXs),
+                    Text(
+                      'A cleaner home is just a step away.',
+                      style: ChTypography.bodyMedium(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: ChSpacing.gutterLg),
+                    SegmentedButton<_LoginPortal>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(
+                          value: _LoginPortal.client,
+                          label: Text('Client'),
+                        ),
+                        ButtonSegment(
+                          value: _LoginPortal.worker,
+                          label: Text('Worker'),
+                        ),
+                        ButtonSegment(
+                          value: _LoginPortal.admin,
+                          label: Text('Admin'),
+                        ),
+                      ],
+                      selected: {_portal},
+                      onSelectionChanged: (sel) {
+                        setState(() {
+                          _portal = sel.first;
+                          _errorText = null;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: ChSpacing.gutterLg),
+                    if (_portal == _LoginPortal.admin)
+                      ChCard(
+                        backgroundColor: scheme.surfaceContainerLow,
+                        child: Text(
+                          'Administrator operations are hosted on the separate Clean '
+                          'House Admin Web dashboard with server-verified role access.',
+                          style: ChTypography.bodyMedium(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      )
+                    else ...[
+                      if (_portal == _LoginPortal.worker) ...[
+                        ChCard(
+                          backgroundColor: scheme.surfaceContainerLow,
+                          padding: const EdgeInsets.all(ChSpacing.gutterMd),
+                          child: Text(
+                            'Worker accounts are provisioned and approved by an administrator.',
+                            style: ChTypography.bodySmall(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: ChSpacing.gutterMd),
+                      ],
+                      if (_errorText != null) ...[
+                        ChCard(
+                          backgroundColor: scheme.surfaceContainerLow,
+                          padding: const EdgeInsets.all(ChSpacing.gutterMd),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                size: 18,
+                                color: scheme.error,
+                              ),
+                              const SizedBox(width: ChSpacing.gutterSm),
+                              Expanded(
+                                child: Text(
+                                  _errorText!,
+                                  style: ChTypography.bodySmall(
+                                    color: scheme.error,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: ChSpacing.gutterMd),
+                      ],
+                      ChTextField(
+                        controller: _emailController,
+                        label: 'Email',
+                        hintText: 'Enter your email',
+                        keyboardType: TextInputType.emailAddress,
+                        prefixIcon: const Icon(Icons.mail_outline),
+                      ),
+                      const SizedBox(height: ChSpacing.gutterLg),
                       Text(
-                        'Worker accounts are provisioned and approved by an administrator.',
-                        style: ChTypography.bodySmall(
-                          color: scheme.onSurfaceVariant,
+                        'Password',
+                        style: ChTypography.labelMedium(
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: ChSpacing.gutterSm),
+                      TextFormField(
+                        controller: _passwordController,
+                        obscureText: _obscurePassword,
+                        decoration: InputDecoration(
+                          hintText: 'Enter your password',
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _obscurePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: ChSpacing.gutterMd),
-                    ],
-                    if (_isRegistering) ...[
-                      ChTextField(
-                        controller: _nameController,
-                        label: 'Display Name (optional)',
-                        hintText: 'Your name',
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          InkWell(
+                            onTap: () =>
+                                setState(() => _rememberMe = !_rememberMe),
+                            borderRadius: ChRadius.smAll,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Checkbox(
+                                  value: _rememberMe,
+                                  onChanged: (v) => setState(
+                                    () => _rememberMe = v ?? true,
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                                Text(
+                                  'Remember me',
+                                  style: ChTypography.bodySmall(
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => context.push(AppRoutes.support),
+                            child: Text(
+                              'Forgot password?',
+                              style: ChTypography.labelMedium(
+                                color: scheme.onSurface,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: ChSpacing.gutterMd),
+                      const SizedBox(height: ChSpacing.gutterLg),
+                      SizedBox(
+                        height: 50,
+                        child: ElevatedButton(
+                          onPressed: _isLoading ? null : _submit,
+                          style: ElevatedButton.styleFrom(
+                            shape: const StadiumBorder(),
+                          ),
+                          child: _isLoading
+                              ? SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: scheme.onPrimary,
+                                  ),
+                                )
+                              : const Text('Sign In'),
+                        ),
+                      ),
                     ],
-                    ChTextField(
-                      controller: _emailController,
-                      label: 'Email',
-                      hintText: 'you@example.com',
-                      keyboardType: TextInputType.emailAddress,
-                    ),
                     const SizedBox(height: ChSpacing.gutterMd),
-                    ChTextField(
-                      controller: _passwordController,
-                      label: 'Password',
-                      hintText: '••••••••',
-                    ),
-                    if (_errorText != null) ...[
-                      const SizedBox(height: ChSpacing.gutterMd),
-                      Text(
-                        _errorText!,
-                        style: ChTypography.bodySmall(color: scheme.error),
+                    SizedBox(
+                      height: 50,
+                      child: OutlinedButton(
+                        onPressed: () => context.go(AppRoutes.home),
+                        style: OutlinedButton.styleFrom(
+                          shape: const StadiumBorder(),
+                        ),
+                        child: const Text('Continue as Guest'),
                       ),
-                    ],
-                    const SizedBox(height: ChSpacing.gutterLg),
-                    ChButton(
-                      label: _isRegistering ? 'Create Client Account' : 'Sign In',
-                      isLoading: _isLoading,
-                      expanded: true,
-                      onPressed: _submit,
                     ),
                     if (_portal == _LoginPortal.client) ...[
-                      const SizedBox(height: ChSpacing.gutterSm),
-                      TextButton(
-                        onPressed: () =>
-                            setState(() => _isRegistering = !_isRegistering),
-                        child: Text(
-                          _isRegistering
-                              ? 'Already have an account? Sign In'
-                              : 'New client? Register account',
-                        ),
+                      const SizedBox(height: ChSpacing.section),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'New to Clean House?',
+                            style: ChTypography.bodyMedium(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => context.push(AppRoutes.register),
+                            child: Text(
+                              'Create an account',
+                              style: ChTypography.labelLarge(
+                                color: scheme.onSurface,
+                              ).copyWith(decoration: TextDecoration.underline),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ],
                 ),
               ),
-            const SizedBox(height: ChSpacing.gutterLg),
-            ChButton(
-              label: 'Continue as Guest',
-              variant: ChButtonVariant.outlined,
-              expanded: true,
-              onPressed: () => context.go(AppRoutes.home),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AuthHeroHeader extends StatelessWidget {
+  const _AuthHeroHeader({
+    required this.imageAsset,
+    required this.onBack,
+  });
+
+  final String imageAsset;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final topInset = MediaQuery.paddingOf(context).top;
+
+    return SizedBox(
+      height: 260 + topInset * 0.4,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(imageAsset, fit: BoxFit.cover),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  ChColors.lightScrim.withValues(alpha: 0.45),
+                  Colors.transparent,
+                  scheme.surface.withValues(alpha: 0.85),
+                ],
+              ),
+            ),
+          ),
+          SafeArea(
+            bottom: false,
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(ChSpacing.pageMargin),
+                child: Material(
+                  color: scheme.surfaceContainer,
+                  shape: CircleBorder(
+                    side: BorderSide(color: scheme.outlineVariant),
+                  ),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: onBack,
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        Icons.chevron_left,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

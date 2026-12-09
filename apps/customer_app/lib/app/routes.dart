@@ -1,6 +1,7 @@
 /// Centralized route definitions for the Clean House customer & worker app.
 abstract final class AppRoutes {
   static const String login = '/login';
+  static const String register = '/register';
   static const String home = '/home';
   static const String services = '/services';
   static const String serviceDetails = '/service-details/:id';

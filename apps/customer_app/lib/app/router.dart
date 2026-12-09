@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/authentication/domain/auth_provider.dart';
 import '../features/authentication/presentation/login_page.dart';
+import '../features/authentication/presentation/register_page.dart';
 import '../features/booking/presentation/booking_page.dart';
 import '../features/booking_tracking/presentation/booking_tracking_page.dart';
 import '../features/cart/presentation/cart_page.dart';
@@ -44,6 +45,11 @@ final customerRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.login,
         name: 'login',
         builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        name: 'register',
+        builder: (context, state) => const RegisterPage(),
       ),
       GoRoute(
         path: AppRoutes.home,

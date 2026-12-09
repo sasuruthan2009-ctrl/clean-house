@@ -3,6 +3,8 @@ import 'package:customer_app/app/app.dart';
 import 'package:customer_app/app/routes.dart';
 import 'package:customer_app/features/authentication/domain/auth_models.dart';
 import 'package:customer_app/features/authentication/domain/auth_provider.dart';
+import 'package:customer_app/features/authentication/presentation/login_page.dart';
+import 'package:customer_app/features/authentication/presentation/register_page.dart';
 import 'package:customer_app/features/policy/presentation/policy_page.dart';
 import 'package:customer_app/shared/widgets/ch_floating_bottom_nav.dart';
 import 'package:flutter/material.dart';
@@ -132,5 +134,36 @@ void main() {
     expect(find.text('Cancellation & Rescheduling'), findsOneWidget);
     expect(find.text('Payment Policy'), findsOneWidget);
     expect(find.text('Privacy Policy'), findsOneWidget);
+  });
+
+  testWidgets('LoginPage and RegisterPage render and validate passwords',
+      (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: LoginPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Continue as Guest'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: RegisterPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('A fresh start begins here.'), findsOneWidget);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(2), 'secret123');
+    await tester.enterText(fields.at(3), 'different');
+    await tester.ensureVisible(
+      find.widgetWithText(ElevatedButton, 'Create Account'),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Create Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Passwords do not match.'), findsOneWidget);
   });
 }
