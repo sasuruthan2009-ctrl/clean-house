@@ -11,27 +11,126 @@ import '../domain/cart_provider.dart';
 class CartPage extends ConsumerWidget {
   const CartPage({super.key});
 
-  static const _dates = <String>[
-    'Today, Dec 9',
-    'Thu, Dec 10',
-    'Fri, Dec 11',
-  ];
-
   static const _times = <String>[
     '09:00 AM',
     '11:30 AM',
     '03:00 PM',
   ];
 
+  static List<String> _upcomingDates() {
+    final now = DateTime.now();
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return List<String>.generate(3, (index) {
+      final d = now.add(Duration(days: index));
+      final prefix = index == 0 ? 'Today' : weekdays[d.weekday - 1];
+      return '$prefix, ${months[d.month - 1]} ${d.day}';
+    });
+  }
+
+  Future<void> _editVisitAddress(
+    BuildContext context,
+    WidgetRef ref,
+    EphemeralVisitState current,
+  ) async {
+    final areaController = TextEditingController(text: current.area);
+    final noteController = TextEditingController(text: current.addressNote);
+    final cityController = TextEditingController(text: current.cityLine);
+
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            ChSpacing.pageMargin,
+            ChSpacing.gutterLg,
+            ChSpacing.pageMargin,
+            MediaQuery.viewInsetsOf(ctx).bottom + ChSpacing.gutterLg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Visit Address',
+                style: ChTypography.titleLarge(
+                  color: Theme.of(ctx).colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: ChSpacing.gutterXs),
+              Text(
+                'Used only for this booking and never saved to a profile.',
+                style: ChTypography.bodySmall(
+                  color: Theme.of(ctx).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: ChSpacing.gutterMd),
+              ChTextField(
+                controller: areaController,
+                label: 'Area / Locality',
+                hintText: 'e.g. Jubilee Hills',
+              ),
+              const SizedBox(height: ChSpacing.gutterSm),
+              ChTextField(
+                controller: noteController,
+                label: 'Building / Flat',
+                hintText: 'e.g. Flat 302, Green Park',
+              ),
+              const SizedBox(height: ChSpacing.gutterSm),
+              ChTextField(
+                controller: cityController,
+                label: 'City & PIN (optional)',
+                hintText: 'e.g. Hyderabad',
+              ),
+              const SizedBox(height: ChSpacing.gutterLg),
+              ChButton(
+                label: 'Save for This Visit',
+                expanded: true,
+                onPressed: () => Navigator.of(ctx).pop(true),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (saved == true) {
+      ref.read(ephemeralVisitProvider.notifier).updateAddress(
+            area: areaController.text,
+            addressNote: noteController.text,
+            cityLine: cityController.text,
+          );
+    }
+
+    areaController.dispose();
+    noteController.dispose();
+    cityController.dispose();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final items = ref.watch(cartProvider);
+    final sync = ref.watch(cartSyncProvider);
     final visit = ref.watch(ephemeralVisitProvider);
+    final dates = _upcomingDates();
 
     final subtotal = items.fold<int>(0, (sum, i) => sum + i.lineTotalInPaise);
-    final discount = items.length >= 2 ? 25000 : 0;
-    final total = (subtotal - discount).clamp(0, 99999999);
+    final total = subtotal;
 
     return Scaffold(
       extendBody: true,
@@ -55,11 +154,64 @@ class CartPage extends ConsumerWidget {
             ),
             const SizedBox(height: ChSpacing.gutterXs),
             Text(
-              '${items.length} services · Ready to schedule',
+              items.isEmpty
+                  ? 'No services selected yet'
+                  : '${items.length} ${items.length == 1 ? 'service' : 'services'} · Ready to schedule',
               style: ChTypography.bodyMedium(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: ChSpacing.gutterXl),
-            if (items.isEmpty)
+            if (sync.errorMessage != null) ...[
+              ChCard(
+                backgroundColor: scheme.surfaceContainerLow,
+                child: Row(
+                  children: [
+                    Icon(Icons.error_outline, color: scheme.error, size: 18),
+                    const SizedBox(width: ChSpacing.gutterSm),
+                    Expanded(
+                      child: Text(
+                        sync.errorMessage!,
+                        style: ChTypography.bodySmall(color: scheme.error),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: sync.isLoading
+                          ? null
+                          : () => ref
+                              .read(cartProvider.notifier)
+                              .hydrateAndValidate(),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: ChSpacing.gutterMd),
+            ],
+            if (sync.validationNotice != null) ...[
+              ChCard(
+                backgroundColor: scheme.surfaceContainerLow,
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline, color: scheme.primary, size: 18),
+                    const SizedBox(width: ChSpacing.gutterSm),
+                    Expanded(
+                      child: Text(
+                        sync.validationNotice!,
+                        style: ChTypography.bodySmall(color: scheme.onSurface),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: ChSpacing.gutterMd),
+            ],
+            if (sync.isLoading && items.isEmpty)
+              const ChCard(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: ChSpacing.gutterXl),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              )
+            else if (items.isEmpty)
               ChCard(
                 child: Column(
                   children: [
@@ -150,6 +302,7 @@ class CartPage extends ConsumerWidget {
               const SizedBox(height: ChSpacing.gutterLg),
               ChCard(
                 backgroundColor: scheme.surfaceContainerLow,
+                onTap: () => _editVisitAddress(context, ref, visit),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -163,17 +316,23 @@ class CartPage extends ConsumerWidget {
                           ),
                         ),
                         Text(
-                          'This visit only · Not saved',
+                          visit.hasAddress ? 'Edit · Not saved' : 'Add address',
                           style: ChTypography.bodySmall(
-                            color: scheme.onSurfaceVariant,
+                            color: scheme.primary,
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: ChSpacing.gutterXs),
                     Text(
-                      '${visit.area} · ${visit.addressNote}, ${visit.cityLine}',
-                      style: ChTypography.bodyMedium(color: scheme.onSurface),
+                      visit.hasAddress
+                          ? visit.formattedAddress
+                          : 'Tap to enter your visit address',
+                      style: ChTypography.bodyMedium(
+                        color: visit.hasAddress
+                            ? scheme.onSurface
+                            : scheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -186,7 +345,7 @@ class CartPage extends ConsumerWidget {
               const SizedBox(height: ChSpacing.gutterSm),
               Wrap(
                 spacing: ChSpacing.gutterSm,
-                children: _dates.map((d) {
+                children: dates.map((d) {
                   final selected = d == visit.selectedDate;
                   return ChoiceChip(
                     label: Text(d),
@@ -228,15 +387,6 @@ class CartPage extends ConsumerWidget {
                       'Services subtotal',
                       CurrencyFormatter.formatInrFromPaise(subtotal),
                     ),
-                    if (discount > 0) ...[
-                      const SizedBox(height: ChSpacing.gutterXs),
-                      _SummaryRow(
-                        'Bundle savings',
-                        '-${CurrencyFormatter.formatInrFromPaise(discount)}',
-                      ),
-                    ],
-                    const SizedBox(height: ChSpacing.gutterXs),
-                    const _SummaryRow('Visit & eco supplies', 'Free'),
                     const Divider(height: 24),
                     _SummaryRow(
                       'Total Payable',
@@ -248,7 +398,19 @@ class CartPage extends ConsumerWidget {
                       label:
                           'Confirm Booking · ${CurrencyFormatter.formatInrFromPaise(total)}',
                       expanded: true,
-                      onPressed: () => context.push(AppRoutes.payment),
+                      onPressed: () {
+                        if (!visit.hasAddress || !visit.hasSchedule) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Please enter your visit address and select a date & time.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        context.push(AppRoutes.payment);
+                      },
                     ),
                   ],
                 ),

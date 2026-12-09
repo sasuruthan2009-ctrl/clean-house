@@ -5,26 +5,95 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../cart/data/cart_repository.dart';
 import '../../cart/domain/cart_provider.dart';
 
-class PaymentPage extends ConsumerWidget {
+class PaymentPage extends ConsumerStatefulWidget {
   const PaymentPage({super.key});
 
+  @override
+  ConsumerState<PaymentPage> createState() => _PaymentPageState();
+}
+
+class _PaymentPageState extends ConsumerState<PaymentPage> {
   static const _methods = <(String id, String title, String subtitle, IconData icon)>[
     ('upi', 'UPI / Instant Pay', 'Pay directly from your UPI app', Icons.qr_code_2),
     ('card', 'Credit / Debit Card', 'Secure external payment-provider checkout', Icons.credit_card),
     ('cod', 'Pay on Visit', 'Cash or UPI after completion', Icons.payments_outlined),
   ];
 
+  bool _submitting = false;
+  String? _errorText;
+
+  DateTime _resolveScheduledAt(EphemeralVisitState visit) {
+    final now = DateTime.now();
+    var dayOffset = 0;
+    if (!visit.selectedDate.startsWith('Today')) {
+      dayOffset = 1;
+    }
+    var hour = 11;
+    var minute = 30;
+    if (visit.selectedTime.startsWith('09:00')) {
+      hour = 9;
+      minute = 0;
+    } else if (visit.selectedTime.startsWith('03:00')) {
+      hour = 15;
+      minute = 0;
+    }
+    final target = now.add(Duration(days: dayOffset));
+    return DateTime(target.year, target.month, target.day, hour, minute);
+  }
+
+  Future<void> _confirmAndPay(
+    List<SessionCartItem> items,
+    EphemeralVisitState visit,
+    int totalPaise,
+  ) async {
+    if (_submitting || items.isEmpty) return;
+
+    setState(() {
+      _submitting = true;
+      _errorText = null;
+    });
+
+    try {
+      final result = await ref.read(cartRepositoryProvider).createValidatedBooking(
+            items: items
+                .map((i) => (serviceId: i.service.id, quantity: i.quantity))
+                .toList(),
+            ephemeralAddress: visit.toAddressJson(),
+            scheduledAt: _resolveScheduledAt(visit),
+            expectedTotalPaise: totalPaise,
+          );
+
+      await ref.read(cartProvider.notifier).clearCart();
+      if (!mounted) return;
+      context.go(AppRoutes.trackingPath(result.bookingCode));
+    } on BookingPriceChangedFailure catch (e) {
+      await ref.read(cartProvider.notifier).hydrateAndValidate();
+      if (!mounted) return;
+      setState(() => _errorText = e.message);
+    } on AppFailure catch (e) {
+      if (!mounted) return;
+      setState(() => _errorText = e.message);
+    } catch (_) {
+      if (!mounted) return;
+      setState(
+        () => _errorText = 'Something went wrong. Please try again later.',
+      );
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final items = ref.watch(cartProvider);
     final visit = ref.watch(ephemeralVisitProvider);
 
     final subtotal = items.fold<int>(0, (sum, i) => sum + i.lineTotalInPaise);
-    final discount = items.length >= 2 ? 25000 : 0;
-    final total = (subtotal - discount).clamp(0, 99999999);
+    final total = subtotal;
 
     return Scaffold(
       backgroundColor: scheme.surface,
@@ -36,13 +105,34 @@ class PaymentPage extends ConsumerWidget {
           child: ChButton(
             label: 'Pay ${CurrencyFormatter.formatInrFromPaise(total)}',
             expanded: true,
-            onPressed: () => context.go(AppRoutes.trackingPath('CH-4829')),
+            isLoading: _submitting,
+            onPressed: items.isEmpty || _submitting
+                ? null
+                : () => _confirmAndPay(items, visit, total),
           ),
         ),
       ),
       body: ListView(
         padding: ChSpacing.pagePadding,
         children: [
+          if (_errorText != null) ...[
+            ChCard(
+              backgroundColor: scheme.surfaceContainerLow,
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline, color: scheme.error, size: 18),
+                  const SizedBox(width: ChSpacing.gutterSm),
+                  Expanded(
+                    child: Text(
+                      _errorText!,
+                      style: ChTypography.bodySmall(color: scheme.error),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: ChSpacing.gutterMd),
+          ],
           ChCard(
             elevated: true,
             child: Column(
@@ -53,14 +143,18 @@ class PaymentPage extends ConsumerWidget {
                   style: ChTypography.titleMedium(color: scheme.onSurface),
                 ),
                 const SizedBox(height: ChSpacing.gutterXs),
-                Text(
-                  '${visit.selectedDate} · ${visit.selectedTime}',
-                  style: ChTypography.bodySmall(color: scheme.onSurfaceVariant),
-                ),
-                Text(
-                  '${visit.area} · ${visit.addressNote}',
-                  style: ChTypography.bodySmall(color: scheme.onSurfaceVariant),
-                ),
+                if (visit.hasSchedule)
+                  Text(
+                    '${visit.selectedDate} · ${visit.selectedTime}',
+                    style:
+                        ChTypography.bodySmall(color: scheme.onSurfaceVariant),
+                  ),
+                if (visit.hasAddress)
+                  Text(
+                    visit.formattedAddress,
+                    style:
+                        ChTypography.bodySmall(color: scheme.onSurfaceVariant),
+                  ),
                 const Divider(height: 24),
                 for (final item in items) ...[
                   Row(
@@ -84,24 +178,6 @@ class PaymentPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: ChSpacing.gutterXs),
                 ],
-                if (discount > 0)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Bundle Discount',
-                        style: ChTypography.bodyMedium(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                      Text(
-                        '-${CurrencyFormatter.formatInrFromPaise(discount)}',
-                        style: ChTypography.bodyMedium(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
                 const Divider(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -174,7 +250,11 @@ class PaymentPage extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.lock_outline, size: 18, color: scheme.onSurfaceVariant),
+                Icon(
+                  Icons.lock_outline,
+                  size: 18,
+                  color: scheme.onSurfaceVariant,
+                ),
                 const SizedBox(width: ChSpacing.gutterSm),
                 Expanded(
                   child: Text(
