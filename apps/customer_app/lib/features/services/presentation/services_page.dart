@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
 import '../../../shared/data/catalog_data.dart';
+import '../../authentication/domain/auth_provider.dart';
 import '../../cart/domain/cart_provider.dart';
 
 class ServicesPage extends ConsumerStatefulWidget {
@@ -29,11 +30,23 @@ class _ServicesPageState extends ConsumerState<ServicesPage> {
     'Pest Control',
   ];
 
+  void _handleBack(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+      return;
+    }
+    final role = ref.read(authSessionProvider).role;
+    context.go(
+      role == AppRole.worker ? AppRoutes.workerHome : AppRoutes.home,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final cart = ref.watch(cartProvider);
     final cartIds = cart.map((e) => e.service.id).toSet();
+    final canPop = context.canPop();
 
     final visibleServices = _selectedFilter == 'All'
         ? kCatalogServices
@@ -41,10 +54,34 @@ class _ServicesPageState extends ConsumerState<ServicesPage> {
             .where((s) => s.categoryLabel == _selectedFilter)
             .toList();
 
-    return Scaffold(
-      backgroundColor: scheme.surface,
-      appBar: AppBar(title: const Text('Services')),
-      body: SafeArea(
+    return PopScope(
+      canPop: canPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleBack(context);
+      },
+      child: Scaffold(
+        backgroundColor: scheme.surface,
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          leadingWidth: 56 + ChSpacing.gutterSm,
+          leading: Padding(
+            padding: const EdgeInsets.only(
+              left: ChSpacing.pageMargin,
+              top: 6,
+              bottom: 6,
+            ),
+            child: CircleAvatar(
+              backgroundColor: scheme.surfaceContainerLow,
+              child: IconButton(
+                icon: Icon(Icons.arrow_back, color: scheme.onSurface),
+                tooltip: 'Back',
+                onPressed: () => _handleBack(context),
+              ),
+            ),
+          ),
+          title: const Text('Services'),
+        ),
+        body: SafeArea(
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
@@ -197,6 +234,7 @@ class _ServicesPageState extends ConsumerState<ServicesPage> {
           ],
         ),
       ),
+    ),
     );
   }
 }
