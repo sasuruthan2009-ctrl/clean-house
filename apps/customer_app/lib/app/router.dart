@@ -1,0 +1,167 @@
+import 'package:clean_house_core/clean_house_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/authentication/domain/auth_provider.dart';
+import '../features/authentication/presentation/login_page.dart';
+import '../features/booking/presentation/booking_page.dart';
+import '../features/booking_tracking/presentation/booking_tracking_page.dart';
+import '../features/cart/presentation/cart_page.dart';
+import '../features/chatbot/presentation/chatbot_page.dart';
+import '../features/home/presentation/home_page.dart';
+import '../features/inbox/presentation/conversation_page.dart';
+import '../features/inbox/presentation/inbox_page.dart';
+import '../features/payment/presentation/payment_page.dart';
+import '../features/policy/presentation/policy_page.dart';
+import '../features/profile/presentation/profile_page.dart';
+import '../features/search/presentation/search_page.dart';
+import '../features/service_details/presentation/service_details_page.dart';
+import '../features/services/presentation/services_page.dart';
+import '../features/settings/presentation/settings_page.dart';
+import '../features/support/presentation/support_page.dart';
+import '../features/worker/presentation/worker_availability_page.dart';
+import '../features/worker/presentation/worker_home_page.dart';
+import '../features/worker/presentation/worker_inbox_page.dart';
+import '../features/worker/presentation/worker_job_detail_page.dart';
+import '../features/worker/presentation/worker_profile_page.dart';
+import '../shared/widgets/route_error_page.dart';
+import 'routes.dart';
+
+final customerRouterProvider = Provider<GoRouter>((ref) {
+  final auth = ref.watch(authSessionProvider);
+
+  return GoRouter(
+    initialLocation: AppRoutes.home,
+    redirect: (context, state) {
+      final path = state.uri.path;
+      if (path.startsWith('/worker') && auth.role != AppRole.worker) {
+        return AppRoutes.login;
+      }
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: AppRoutes.login,
+        name: 'login',
+        builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        name: 'home',
+        builder: (context, state) => const HomePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.services,
+        name: 'services',
+        builder: (context, state) => const ServicesPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.serviceDetails,
+        name: 'serviceDetails',
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? 'deep-cleaning';
+          return ServiceDetailsPage(serviceId: id);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        name: 'search',
+        builder: (context, state) => const SearchPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.cart,
+        name: 'cart',
+        builder: (context, state) => const CartPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.booking,
+        name: 'booking',
+        builder: (context, state) => const BookingPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.payment,
+        name: 'payment',
+        builder: (context, state) => const PaymentPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.tracking,
+        name: 'tracking',
+        builder: (context, state) {
+          final bookingId = state.pathParameters['bookingId'] ?? 'CH-4829';
+          return BookingTrackingPage(bookingId: bookingId);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.inbox,
+        name: 'inbox',
+        builder: (context, state) => const InboxPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.conversation,
+        name: 'conversation',
+        builder: (context, state) {
+          final id = state.pathParameters['conversationId'] ?? '';
+          return ConversationPage(conversationId: id);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        name: 'profile',
+        builder: (context, state) => const ProfilePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.settings,
+        name: 'settings',
+        builder: (context, state) => const SettingsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.policy,
+        name: 'policy',
+        builder: (context, state) => const PolicyPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.support,
+        name: 'support',
+        builder: (context, state) => const SupportPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.supportChat,
+        name: 'supportChat',
+        builder: (context, state) => const ChatbotPage(),
+      ),
+      // Worker routes (role-guarded)
+      GoRoute(
+        path: AppRoutes.workerHome,
+        name: 'workerHome',
+        builder: (context, state) => const WorkerHomePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.workerAvailability,
+        name: 'workerAvailability',
+        builder: (context, state) => const WorkerAvailabilityPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.workerJob,
+        name: 'workerJob',
+        builder: (context, state) {
+          final id = state.pathParameters['assignmentId'] ?? '';
+          return WorkerJobDetailPage(assignmentId: id);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.workerInbox,
+        name: 'workerInbox',
+        builder: (context, state) => const WorkerInboxPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.workerProfile,
+        name: 'workerProfile',
+        builder: (context, state) => const WorkerProfilePage(),
+      ),
+    ],
+    errorBuilder: (context, state) => RouteErrorPage(
+      location: state.uri.toString(),
+      error: state.error?.toString(),
+    ),
+  );
+});
