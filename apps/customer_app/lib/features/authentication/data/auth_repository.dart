@@ -2,6 +2,7 @@ import 'package:clean_house_core/clean_house_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/auth_models.dart';
+import 'guest_session_repository.dart';
 
 abstract interface class AuthRepository {
   Future<AuthSessionState> restoreSession();
@@ -14,34 +15,49 @@ abstract interface class AuthRepository {
     required String password,
     String? fullName,
   });
+  Future<void> requestPasswordReset(String email);
+  Future<AuthSessionState> activateGuestSession();
   Future<void> signOut();
+  Stream<AuthChangeEvent> authEvents();
 }
 
 class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository(this._config);
+  SupabaseAuthRepository(this._config, this._guestRepo);
 
   final SupabaseConfig _config;
+  final GuestSessionRepository _guestRepo;
 
   bool get _hasClient => _config.isConfigured;
 
   @override
-  Future<AuthSessionState> restoreSession() async {
-    if (!_hasClient) return const AuthSessionState.guest();
+  Stream<AuthChangeEvent> authEvents() {
+    if (!_hasClient) return const Stream.empty();
     try {
-      final user = Supabase.instance.client.auth.currentUser;
-      if (user == null) return const AuthSessionState.guest();
-      final role = await _fetchServerRole(user.id);
-      return AuthSessionState(
-        isAuthenticated: true,
-        role: role,
-        userId: user.id,
-        email: user.email,
-        displayName: user.userMetadata?['full_name'] as String?,
-      );
-    } catch (e) {
-      AppLogger.warning('Unable to restore auth session: $e');
+      return Supabase.instance.client.auth.onAuthStateChange
+          .map((data) => data.event);
+    } catch (_) {
+      return const Stream.empty();
+    }
+  }
+
+  @override
+  Future<AuthSessionState> restoreSession() async {
+    if (_hasClient) {
+      try {
+        final session = Supabase.instance.client.auth.currentSession;
+        final user = Supabase.instance.client.auth.currentUser;
+        if (session != null && user != null && !session.isExpired) {
+          return await _resolveAuthenticatedState(user);
+        }
+      } catch (e) {
+        AppLogger.warning('Unable to restore Supabase auth session: $e');
+      }
+    }
+
+    if (_guestRepo.isGuestActive()) {
       return const AuthSessionState.guest();
     }
+    return const AuthSessionState.unauthenticated();
   }
 
   @override
@@ -66,18 +82,11 @@ class SupabaseAuthRepository implements AuthRepository {
         password: password,
       );
       final user = res.user;
-      if (user == null) {
+      if (user == null || res.session == null) {
         throw const UnauthorizedFailure('Invalid login credentials.');
       }
-      // Role is always resolved from server-side user_roles, never UI tabs.
-      final role = await _fetchServerRole(user.id);
-      return AuthSessionState(
-        isAuthenticated: true,
-        role: role,
-        userId: user.id,
-        email: user.email,
-        displayName: user.userMetadata?['full_name'] as String?,
-      );
+      await _guestRepo.setGuestActive(false);
+      return await _resolveAuthenticatedState(user);
     } on AppFailure {
       rethrow;
     } on AuthException catch (e) {
@@ -118,14 +127,15 @@ class SupabaseAuthRepository implements AuthRepository {
       if (user == null) {
         throw const NetworkFailure('Unable to create client account.');
       }
-      // Self-registration is strictly client role; worker/admin require admin provisioning.
-      return AuthSessionState(
-        isAuthenticated: res.session != null,
-        role: res.session != null ? AppRole.client : AppRole.guest,
-        userId: user.id,
-        email: user.email,
-        displayName: fullName?.trim(),
-      );
+      if (res.session == null) {
+        // Email confirmation required; remain unauthenticated until confirmed.
+        return const AuthSessionState.unauthenticated(
+          errorMessage:
+              'Account created. Please verify your email before signing in.',
+        );
+      }
+      await _guestRepo.setGuestActive(false);
+      return await _resolveAuthenticatedState(user);
     } on AuthException catch (e) {
       throw ValidationFailure(e.message);
     } catch (e, st) {
@@ -134,18 +144,79 @@ class SupabaseAuthRepository implements AuthRepository {
     }
   }
 
-  Future<AppRole> _fetchServerRole(String userId) async {
-    final row = await Supabase.instance.client
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', userId)
-        .maybeSingle();
-    if (row == null) return AppRole.client;
-    return AppRole.fromServerClaim(row['role'] as String?);
+  @override
+  Future<void> requestPasswordReset(String email) async {
+    final trimmed = email.trim();
+    if (trimmed.isEmpty) {
+      throw const ValidationFailure('Please enter your email address.');
+    }
+    if (!_hasClient) {
+      throw const ConfigurationFailure(
+        'Password reset requires Supabase configuration.',
+      );
+    }
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(trimmed);
+    } on AuthException catch (e) {
+      throw ValidationFailure(e.message);
+    } catch (_) {
+      throw const NetworkFailure('Unable to send password reset email.');
+    }
+  }
+
+  @override
+  Future<AuthSessionState> activateGuestSession() async {
+    await _guestRepo.setGuestActive(true);
+    return const AuthSessionState.guest();
+  }
+
+  Future<AuthSessionState> _resolveAuthenticatedState(User user) async {
+    try {
+      final row = await Supabase.instance.client
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+      final rawRole = row?['role'] as String?;
+      final role = AppRole.fromServerClaim(rawRole);
+      if (row == null || role == AppRole.guest) {
+        return AuthSessionState.accessDenied(
+          message:
+              'Your account role is missing or invalid. Please contact support.',
+          userId: user.id,
+          email: user.email,
+        );
+      }
+      if (role == AppRole.admin) {
+        return AuthSessionState.accessDenied(
+          message:
+              'Administrator accounts must use the Clean House Admin Web console.',
+          userId: user.id,
+          email: user.email,
+        );
+      }
+
+      return AuthSessionState(
+        status: AuthStatus.authenticated,
+        role: role,
+        userId: user.id,
+        email: user.email,
+        displayName: user.userMetadata?['full_name'] as String?,
+      );
+    } catch (e, st) {
+      AppLogger.error('Role lookup failed', error: e, stackTrace: st);
+      return AuthSessionState.accessDenied(
+        message: 'Unable to verify account role. Please retry or sign out.',
+        userId: user.id,
+        email: user.email,
+      );
+    }
   }
 
   @override
   Future<void> signOut() async {
+    await _guestRepo.setGuestActive(false);
     if (!_hasClient) return;
     try {
       await Supabase.instance.client.auth.signOut();

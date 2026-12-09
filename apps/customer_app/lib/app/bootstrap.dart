@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../features/authentication/data/guest_session_repository.dart';
+import '../features/authentication/domain/auth_provider.dart';
 import '../features/settings/domain/theme_provider.dart';
 import 'app.dart';
 
@@ -38,6 +40,9 @@ Future<void> bootstrap() async {
       overrides: [
         themePreferenceRepositoryProvider.overrideWithValue(
           SharedPreferencesThemePreferenceRepository(prefs),
+        ),
+        guestSessionRepositoryProvider.overrideWithValue(
+          SharedPreferencesGuestSessionRepository(prefs),
         ),
       ],
       child: const CleanHouseCustomerApp(),

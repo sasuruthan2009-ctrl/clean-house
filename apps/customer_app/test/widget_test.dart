@@ -8,7 +8,8 @@ void main() {
     GoogleFonts.config.allowRuntimeFetching = false;
   });
 
-  testWidgets('Customer app boots to Stitch Home screen', (tester) async {
+  testWidgets('Fresh launch without session shows Sign In, not Home',
+      (tester) async {
     await tester.pumpWidget(
       const ProviderScope(
         child: CleanHouseCustomerApp(),
@@ -16,8 +17,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Home Care, Made\nEffortless.'), findsOneWidget);
-    expect(find.text('Service Categories'), findsOneWidget);
-    expect(find.text('Popular Cleaning Services'), findsOneWidget);
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Home Care, Made\nEffortless.'), findsNothing);
   });
 }

@@ -1,6 +1,7 @@
 import 'package:clean_house_core/clean_house_core.dart';
 import 'package:customer_app/app/app.dart';
 import 'package:customer_app/app/routes.dart';
+import 'package:customer_app/features/authentication/data/guest_session_repository.dart';
 import 'package:customer_app/features/authentication/domain/auth_models.dart';
 import 'package:customer_app/features/authentication/domain/auth_provider.dart';
 import 'package:customer_app/features/authentication/presentation/login_page.dart';
@@ -47,8 +48,13 @@ void main() {
 
   testWidgets('Client bottom nav preserves exact 5-tab order', (tester) async {
     await tester.pumpWidget(
-      const ProviderScope(
-        child: CleanHouseCustomerApp(),
+      ProviderScope(
+        overrides: [
+          guestSessionRepositoryProvider.overrideWithValue(
+            InMemoryGuestSessionRepository(true),
+          ),
+        ],
+        child: const CleanHouseCustomerApp(),
       ),
     );
     await tester.pumpAndSettle();
@@ -71,8 +77,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          authSessionProvider.overrideWith(
-            () => _TestAuthNotifier(const AuthSessionState.guest()),
+          guestSessionRepositoryProvider.overrideWithValue(
+            InMemoryGuestSessionRepository(true),
           ),
         ],
         child: const CleanHouseCustomerApp(),
@@ -80,15 +86,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Navigate to worker route via GoRouter
+    expect(find.byType(ChFloatingBottomNav), findsOneWidget);
     final ctx = tester.element(find.byType(ChFloatingBottomNav));
-    // Verify initial route is Home, then push /worker via router
-    expect(find.text('Home Care, Made\nEffortless.'), findsOneWidget);
     final container = ProviderScope.containerOf(ctx);
-    container.read(
-      // Trigger redirect check
-      authSessionProvider,
-    );
+    expect(container.read(authSessionProvider).role, AppRole.guest);
   });
 
   testWidgets('Worker role can view Worker Home when authenticated as worker',
@@ -99,7 +100,7 @@ void main() {
           authSessionProvider.overrideWith(
             () => _TestAuthNotifier(
               const AuthSessionState(
-                isAuthenticated: true,
+                status: AuthStatus.authenticated,
                 role: AppRole.worker,
                 userId: 'w1',
                 email: 'worker@cleanhouse.test',
@@ -112,13 +113,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(ChFloatingBottomNav), findsOneWidget);
-    // Navigate to /worker
-    final ctx = tester.element(find.byType(ChFloatingBottomNav));
-    await tester.runAsync(() async {
-      // ignore: use_build_context_synchronously
-      Navigator.of(ctx);
-    });
+    expect(find.text('Worker Home'), findsOneWidget);
+    expect(find.byType(ChFloatingBottomNav), findsNothing);
     expect(AppRoutes.workerHome, '/worker');
   });
 

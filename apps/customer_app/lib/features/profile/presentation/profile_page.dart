@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
+import '../../authentication/domain/auth_provider.dart';
 import '../../cart/domain/cart_provider.dart';
 import '../domain/profile_models.dart';
 import '../domain/profile_provider.dart';
@@ -105,6 +106,7 @@ class ProfilePage extends ConsumerWidget {
               expanded: true,
               onPressed: () async {
                 await ref.read(customerSessionProvider.notifier).endSession();
+                await ref.read(authSessionProvider.notifier).signOut();
                 ref.invalidate(cartProvider);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(

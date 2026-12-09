@@ -1,6 +1,8 @@
 import 'package:clean_house_core/clean_house_core.dart';
 import 'package:clean_house_design_system/clean_house_design_system.dart';
 import 'package:customer_app/app/app.dart';
+import 'package:customer_app/features/authentication/data/guest_session_repository.dart';
+import 'package:customer_app/features/authentication/domain/auth_provider.dart';
 import 'package:customer_app/features/settings/domain/theme_provider.dart';
 import 'package:customer_app/features/settings/presentation/settings_page.dart';
 import 'package:flutter/material.dart';
@@ -75,6 +77,9 @@ void main() {
         overrides: [
           themePreferenceRepositoryProvider.overrideWithValue(
             InMemoryThemePreferenceRepository(ThemeMode.system),
+          ),
+          guestSessionRepositoryProvider.overrideWithValue(
+            InMemoryGuestSessionRepository(true),
           ),
         ],
         child: const CleanHouseCustomerApp(),

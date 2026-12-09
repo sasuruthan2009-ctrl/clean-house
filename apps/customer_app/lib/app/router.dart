@@ -1,8 +1,13 @@
 import 'package:clean_house_core/clean_house_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/authentication/domain/auth_models.dart';
 import '../features/authentication/domain/auth_provider.dart';
+import '../features/authentication/presentation/access_denied_page.dart';
+import '../features/authentication/presentation/auth_loading_page.dart';
+import '../features/authentication/presentation/forgot_password_page.dart';
 import '../features/authentication/presentation/login_page.dart';
 import '../features/authentication/presentation/register_page.dart';
 import '../features/booking/presentation/booking_page.dart';
@@ -28,19 +33,97 @@ import '../features/worker/presentation/worker_profile_page.dart';
 import '../shared/widgets/route_error_page.dart';
 import 'routes.dart';
 
+class _AuthRefreshNotifier extends ChangeNotifier {
+  void trigger() => notifyListeners();
+}
+
+const _unauthenticatedRoutes = <String>{
+  AppRoutes.login,
+  AppRoutes.register,
+  AppRoutes.forgotPassword,
+};
+
+bool _isGuestAllowed(String path) {
+  if (_unauthenticatedRoutes.contains(path)) return true;
+  if (path == AppRoutes.home ||
+      path == AppRoutes.services ||
+      path.startsWith('/service-details/') ||
+      path == AppRoutes.search ||
+      path == AppRoutes.cart ||
+      path == AppRoutes.booking ||
+      path == AppRoutes.payment ||
+      path.startsWith('/tracking/') ||
+      path == AppRoutes.profile ||
+      path == AppRoutes.settings ||
+      path == AppRoutes.policy ||
+      path == AppRoutes.support ||
+      path == AppRoutes.supportChat) {
+    return true;
+  }
+  return false;
+}
+
 final customerRouterProvider = Provider<GoRouter>((ref) {
-  final auth = ref.watch(authSessionProvider);
+  final refreshNotifier = _AuthRefreshNotifier();
+  ref.listen<AuthSessionState>(authSessionProvider, (_, _) {
+    refreshNotifier.trigger();
+  });
+  ref.onDispose(refreshNotifier.dispose);
 
   return GoRouter(
-    initialLocation: AppRoutes.home,
+    initialLocation: AppRoutes.login,
+    refreshListenable: refreshNotifier,
     redirect: (context, state) {
+      final auth = ref.read(authSessionProvider);
       final path = state.uri.path;
-      if (path.startsWith('/worker') && auth.role != AppRole.worker) {
-        return AppRoutes.login;
+
+      switch (auth.status) {
+        case AuthStatus.loading:
+          return path == AppRoutes.loading ? null : AppRoutes.loading;
+
+        case AuthStatus.accessDenied:
+          return path == AppRoutes.accessDenied ? null : AppRoutes.accessDenied;
+
+        case AuthStatus.unauthenticated:
+          return _unauthenticatedRoutes.contains(path) ? null : AppRoutes.login;
+
+        case AuthStatus.guest:
+          if (path == AppRoutes.loading || path == AppRoutes.accessDenied) {
+            return AppRoutes.home;
+          }
+          // Guests cannot enter worker panel or authenticated inbox threads.
+          return _isGuestAllowed(path) ? null : AppRoutes.login;
+
+        case AuthStatus.authenticated:
+          if (auth.role == AppRole.worker) {
+            return path.startsWith('/worker') ? null : AppRoutes.workerHome;
+          }
+          if (auth.role == AppRole.admin) {
+            return AppRoutes.accessDenied;
+          }
+          if (auth.role == AppRole.client) {
+            if (_unauthenticatedRoutes.contains(path) ||
+                path == AppRoutes.loading ||
+                path == AppRoutes.accessDenied ||
+                path.startsWith('/worker')) {
+              return AppRoutes.home;
+            }
+            return null;
+          }
+          return AppRoutes.accessDenied;
       }
-      return null;
     },
     routes: [
+      GoRoute(
+        path: AppRoutes.loading,
+        name: 'loading',
+        builder: (context, state) => const AuthLoadingPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.accessDenied,
+        name: 'accessDenied',
+        builder: (context, state) => const AccessDeniedPage(),
+      ),
       GoRoute(
         path: AppRoutes.login,
         name: 'login',
@@ -50,6 +133,11 @@ final customerRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.register,
         name: 'register',
         builder: (context, state) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        name: 'forgotPassword',
+        builder: (context, state) => const ForgotPasswordPage(),
       ),
       GoRoute(
         path: AppRoutes.home,

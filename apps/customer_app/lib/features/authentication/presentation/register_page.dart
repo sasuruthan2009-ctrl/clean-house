@@ -61,13 +61,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     });
 
     try {
-      await ref.read(authSessionProvider.notifier).signUpClient(
+      final res = await ref.read(authSessionProvider.notifier).signUpClient(
             email: _emailController.text,
             password: _passwordController.text,
             fullName: _nameController.text,
           );
       if (!mounted) return;
-      context.go(AppRoutes.home);
+      if (res.errorMessage != null) {
+        setState(() => _errorText = res.errorMessage);
+      }
     } on AppFailure catch (e) {
       setState(() => _errorText = e.message);
     } finally {
@@ -262,7 +264,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     SizedBox(
                       height: 50,
                       child: OutlinedButton(
-                        onPressed: () => context.go(AppRoutes.home),
+                        onPressed: () async {
+                          await ref
+                              .read(authSessionProvider.notifier)
+                              .continueAsGuest();
+                          if (context.mounted) context.go(AppRoutes.home);
+                        },
                         style: OutlinedButton.styleFrom(
                           shape: const StadiumBorder(),
                         ),
