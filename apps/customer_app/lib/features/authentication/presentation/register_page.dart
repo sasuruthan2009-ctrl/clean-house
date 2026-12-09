@@ -1,6 +1,7 @@
 import 'package:clean_house_core/clean_house_core.dart';
 import 'package:clean_house_design_system/clean_house_design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -53,6 +54,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             fullName: _nameController.text,
           );
       if (!mounted) return;
+      TextInput.finishAutofillContext();
       if (res.errorMessage != null) {
         setState(() => _errorText = res.errorMessage);
       }
@@ -106,81 +108,107 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       ),
                     ),
                     const SizedBox(height: ChSpacing.section),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Display Name',
-                          style: ChTypography.labelMedium(
-                            color: scheme.onSurface,
+                    AutofillGroup(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Display Name',
+                                style: ChTypography.labelMedium(
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+                              Text(
+                                'Optional',
+                                style: ChTypography.labelSmall(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        Text(
-                          'Optional',
-                          style: ChTypography.labelSmall(
-                            color: scheme.onSurfaceVariant,
+                          const SizedBox(height: ChSpacing.gutterSm),
+                          TextFormField(
+                            controller: _nameController,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.name],
+                            decoration: const InputDecoration(
+                              hintText: 'Your name',
+                              prefixIcon: Icon(Icons.person_outline),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: ChSpacing.gutterSm),
-                    TextFormField(
-                      controller: _nameController,
-                      decoration: const InputDecoration(
-                        hintText: 'Your name',
-                        prefixIcon: Icon(Icons.person_outline),
-                      ),
-                    ),
-                    const SizedBox(height: ChSpacing.gutterLg),
-                    ChTextField(
-                      controller: _emailController,
-                      label: 'Email',
-                      hintText: 'Enter your email',
-                      keyboardType: TextInputType.emailAddress,
-                      prefixIcon: const Icon(Icons.mail_outline),
-                    ),
-                    const SizedBox(height: ChSpacing.gutterLg),
-                    Text(
-                      'Password',
-                      style: ChTypography.labelMedium(color: scheme.onSurface),
-                    ),
-                    const SizedBox(height: ChSpacing.gutterSm),
-                    TextFormField(
-                      controller: _passwordController,
-                      obscureText: _obscurePassword,
-                      onChanged: (v) => setState(
-                        () => _passwordStrength =
-                            PasswordStrengthEvaluator.evaluate(v),
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Create a password',
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
+                          const SizedBox(height: ChSpacing.gutterLg),
+                          ChTextField(
+                            controller: _emailController,
+                            label: 'Email',
+                            hintText: 'Enter your email',
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [
+                              AutofillHints.email,
+                              AutofillHints.newUsername,
+                            ],
+                            prefixIcon: const Icon(Icons.mail_outline),
                           ),
-                          onPressed: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
+                          const SizedBox(height: ChSpacing.gutterLg),
+                          Text(
+                            'Password',
+                            style: ChTypography.labelMedium(
+                              color: scheme.onSurface,
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: ChSpacing.gutterSm),
-                    PasswordStrengthIndicator(strength: _passwordStrength),
-                    const SizedBox(height: ChSpacing.gutterLg),
-                    Text(
-                      'Confirm Password',
-                      style: ChTypography.labelMedium(color: scheme.onSurface),
-                    ),
-                    const SizedBox(height: ChSpacing.gutterSm),
-                    TextFormField(
-                      controller: _confirmController,
-                      obscureText: _obscurePassword,
-                      decoration: const InputDecoration(
-                        hintText: 'Re-enter password',
-                        prefixIcon: Icon(Icons.lock_outline),
+                          const SizedBox(height: ChSpacing.gutterSm),
+                          TextFormField(
+                            controller: _passwordController,
+                            obscureText: _obscurePassword,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.newPassword],
+                            onChanged: (v) => setState(
+                              () => _passwordStrength =
+                                  PasswordStrengthEvaluator.evaluate(v),
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Create a password',
+                              prefixIcon: const Icon(Icons.lock_outline),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                                onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: ChSpacing.gutterSm),
+                          PasswordStrengthIndicator(
+                            strength: _passwordStrength,
+                          ),
+                          const SizedBox(height: ChSpacing.gutterLg),
+                          Text(
+                            'Confirm Password',
+                            style: ChTypography.labelMedium(
+                              color: scheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: ChSpacing.gutterSm),
+                          TextFormField(
+                            controller: _confirmController,
+                            obscureText: _obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [AutofillHints.newPassword],
+                            onFieldSubmitted: (_) =>
+                                _isLoading ? null : _submit(),
+                            decoration: const InputDecoration(
+                              hintText: 'Re-enter password',
+                              prefixIcon: Icon(Icons.lock_outline),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     if (_errorText != null) ...[

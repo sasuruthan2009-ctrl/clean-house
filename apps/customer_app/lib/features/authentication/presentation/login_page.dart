@@ -1,6 +1,7 @@
 import 'package:clean_house_core/clean_house_core.dart';
 import 'package:clean_house_design_system/clean_house_design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -40,6 +41,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             email: _emailController.text,
             password: _passwordController.text,
           );
+      TextInput.finishAutofillContext();
     } on AppFailure catch (e) {
       setState(() => _errorText = e.message);
     } finally {
@@ -117,37 +119,53 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       ),
                       const SizedBox(height: ChSpacing.gutterMd),
                     ],
-                    ChTextField(
-                      controller: _emailController,
-                      label: 'Email',
-                      hintText: 'Enter your email',
-                      keyboardType: TextInputType.emailAddress,
-                      prefixIcon: const Icon(Icons.mail_outline),
-                    ),
-                    const SizedBox(height: ChSpacing.gutterLg),
-                    Text(
-                      'Password',
-                      style: ChTypography.labelMedium(
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: ChSpacing.gutterSm),
-                    TextFormField(
-                      controller: _passwordController,
-                      obscureText: _obscurePassword,
-                      decoration: InputDecoration(
-                        hintText: 'Enter your password',
-                        prefixIcon: const Icon(Icons.lock_outline),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
+                    AutofillGroup(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ChTextField(
+                            controller: _emailController,
+                            label: 'Email',
+                            hintText: 'Enter your email',
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [
+                              AutofillHints.username,
+                              AutofillHints.email,
+                            ],
+                            prefixIcon: const Icon(Icons.mail_outline),
                           ),
-                          onPressed: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
+                          const SizedBox(height: ChSpacing.gutterLg),
+                          Text(
+                            'Password',
+                            style: ChTypography.labelMedium(
+                              color: scheme.onSurface,
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: ChSpacing.gutterSm),
+                          TextFormField(
+                            controller: _passwordController,
+                            obscureText: _obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [AutofillHints.password],
+                            onFieldSubmitted: (_) =>
+                                _isLoading ? null : _submit(),
+                            decoration: InputDecoration(
+                              hintText: 'Enter your password',
+                              prefixIcon: const Icon(Icons.lock_outline),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                                onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: ChSpacing.gutterMd),

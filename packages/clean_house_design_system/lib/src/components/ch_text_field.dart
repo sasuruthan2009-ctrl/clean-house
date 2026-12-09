@@ -17,6 +17,8 @@ class ChTextField extends StatelessWidget {
     this.onTap,
     this.onChanged,
     this.validator,
+    this.autofillHints,
+    this.textInputAction,
   });
 
   final TextEditingController? controller;
@@ -30,6 +32,8 @@ class ChTextField extends StatelessWidget {
   final VoidCallback? onTap;
   final ValueChanged<String>? onChanged;
   final String? Function(String?)? validator;
+  final Iterable<String>? autofillHints;
+  final TextInputAction? textInputAction;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +54,8 @@ class ChTextField extends StatelessWidget {
           onTap: onTap,
           onChanged: onChanged,
           validator: validator,
+          autofillHints: autofillHints,
+          textInputAction: textInputAction,
           decoration: InputDecoration(
             hintText: hintText,
             prefixIcon: prefixIcon,

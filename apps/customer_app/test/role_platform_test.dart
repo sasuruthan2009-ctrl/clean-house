@@ -142,6 +142,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
     expect(find.text('Continue as Guest'), findsOneWidget);
+    expect(find.byType(AutofillGroup), findsOneWidget);
 
     await tester.pumpWidget(
       const ProviderScope(
@@ -150,6 +151,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('A fresh start begins here.'), findsOneWidget);
+    expect(find.byType(AutofillGroup), findsOneWidget);
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(2), 'secret123');
