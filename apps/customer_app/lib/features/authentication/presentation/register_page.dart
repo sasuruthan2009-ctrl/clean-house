@@ -62,7 +62,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             fullName: _nameController.text,
           );
       if (!mounted) return;
-      TextInput.finishAutofillContext();
+      TextInput.finishAutofillContext(shouldSave: true);
       if (res.errorMessage != null) {
         setState(() {
           _errorText = res.errorMessage;

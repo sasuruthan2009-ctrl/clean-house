@@ -24,10 +24,19 @@ class _WorkerSupportPageState extends ConsumerState<WorkerSupportPage> {
     'Other': 'Other',
   };
 
+  static const _statusFilters = <String>[
+    'All',
+    'Open',
+    'In Progress',
+    'Waiting on Customer',
+    'Resolved',
+  ];
+
   final _subjectCtrl = TextEditingController();
   final _bookingCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   String _selectedLabel = 'Assignment Issue';
+  String _statusFilter = 'All';
   bool _submitting = false;
   String? _error;
 
@@ -71,23 +80,101 @@ class _WorkerSupportPageState extends ConsumerState<WorkerSupportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final scheme = theme.colorScheme;
     final ticketsAsync = ref.watch(mySupportTicketsProvider);
 
+    final sageBg =
+        isDark ? ChColors.darkSageContainer : ChColors.lightSageContainer;
+    final sageFg =
+        isDark ? ChColors.darkOnSageContainer : ChColors.lightOnSageContainer;
+    final cardBg = isDark ? ChColors.darkSurfaceContainerLow : scheme.surface;
+    final borderColor = scheme.outlineVariant.withValues(
+      alpha: isDark ? 0.55 : 0.75,
+    );
+
     return Scaffold(
-      backgroundColor: scheme.surface,
-      appBar: AppBar(title: const Text('Worker Support')),
-      body: ListView(
-        padding: ChSpacing.pagePadding,
-        children: [
-          Text(
-            "We're here to help.",
-            style: ChTypography.headlineSmall(color: scheme.onSurface),
+      backgroundColor: isDark ? ChColors.darkBackground : ChColors.lightIvory,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            ChSpacing.pageMargin,
+            ChSpacing.gutterMd,
+            ChSpacing.pageMargin,
+            ChSpacing.section,
           ),
-          const SizedBox(height: ChSpacing.gutterXs),
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                InkWell(
+                  borderRadius: ChRadius.fullAll,
+                  onTap: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go(AppRoutes.workerHome);
+                    }
+                  },
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: cardBg,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: borderColor),
+                    ),
+                    child: Icon(
+                      Icons.arrow_back,
+                      size: 18,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: sageBg,
+                    borderRadius: ChRadius.fullAll,
+                  ),
+                  child: Text(
+                    'Private · Your Tickets',
+                    style: ChTypography.labelSmall(color: sageFg),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: ChSpacing.gutterMd),
+            Text(
+              'Support',
+              style: ChTypography.headlineMedium(color: scheme.onSurface),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              "We're here to help.",
+              style: ChTypography.bodyMedium(color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: ChSpacing.gutterLg),
           Text(
-            'Private · Only your submitted tickets are visible here.',
-            style: ChTypography.bodySmall(color: scheme.onSurfaceVariant),
+            'Quick Support Categories',
+            style: ChTypography.labelLarge(color: scheme.onSurface),
+          ),
+          const SizedBox(height: ChSpacing.gutterSm),
+          Wrap(
+            spacing: ChSpacing.gutterSm,
+            runSpacing: ChSpacing.gutterXs,
+            children: _workerIssueMap.keys.map((label) {
+              return ChoiceChip(
+                label: Text(label),
+                selected: _selectedLabel == label,
+                onSelected: (_) => setState(() => _selectedLabel = label),
+                showCheckmark: false,
+              );
+            }).toList(),
           ),
           const SizedBox(height: ChSpacing.gutterLg),
           if (_error != null) ...[
@@ -100,16 +187,28 @@ class _WorkerSupportPageState extends ConsumerState<WorkerSupportPage> {
             ),
             const SizedBox(height: ChSpacing.gutterMd),
           ],
-          ChCard(
-            elevated: true,
-            child: Column(
+            Container(
+              padding: const EdgeInsets.all(ChSpacing.gutterLg),
+              decoration: BoxDecoration(
+                color: cardBg,
+                borderRadius: ChRadius.lgAll,
+                border: Border.all(color: borderColor),
+              ),
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
                   'Create Support Ticket',
                   style: ChTypography.titleMedium(color: scheme.onSurface),
                 ),
-                const SizedBox(height: ChSpacing.gutterSm),
+                const SizedBox(height: 2),
+                Text(
+                  'Report an operational issue or request assistance.',
+                  style: ChTypography.bodySmall(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: ChSpacing.gutterMd),
                 DropdownButtonFormField<String>(
                   initialValue: _selectedLabel,
                   items: _workerIssueMap.keys
@@ -129,7 +228,7 @@ class _WorkerSupportPageState extends ConsumerState<WorkerSupportPage> {
                 ChTextField(
                   controller: _subjectCtrl,
                   label: 'Subject',
-                  hintText: 'Brief summary',
+                  hintText: 'Brief summary of the issue',
                 ),
                 const SizedBox(height: ChSpacing.gutterSm),
                 TextFormField(
@@ -154,7 +253,29 @@ class _WorkerSupportPageState extends ConsumerState<WorkerSupportPage> {
             'My Support Tickets',
             style: ChTypography.titleMedium(color: scheme.onSurface),
           ),
+          const SizedBox(height: 2),
+          Text(
+            'Only your submitted tickets are visible here.',
+            style: ChTypography.bodySmall(color: scheme.onSurfaceVariant),
+          ),
           const SizedBox(height: ChSpacing.gutterSm),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final st in _statusFilters) ...[
+                  ChoiceChip(
+                    label: Text(st),
+                    selected: _statusFilter == st,
+                    onSelected: (_) => setState(() => _statusFilter = st),
+                    showCheckmark: false,
+                  ),
+                  const SizedBox(width: ChSpacing.gutterSm),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: ChSpacing.gutterMd),
           ticketsAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, _) => ChCard(
@@ -175,9 +296,33 @@ class _WorkerSupportPageState extends ConsumerState<WorkerSupportPage> {
                   ),
                 );
               }
+
+              final filtered = _statusFilter == 'All'
+                  ? tickets
+                  : tickets.where((t) => t.status == _statusFilter).toList();
+
+              if (filtered.isEmpty) {
+                return ChCard(
+                  backgroundColor: scheme.surfaceContainerLow,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'No matching tickets',
+                        style: ChTypography.titleSmall(color: scheme.onSurface),
+                      ),
+                      TextButton(
+                        onPressed: () => setState(() => _statusFilter = 'All'),
+                        child: const Text('Show all'),
+                      ),
+                    ],
+                  ),
+                );
+              }
+
               return Column(
                 children: [
-                  for (final t in tickets) ...[
+                  for (final t in filtered) ...[
                     ChCard(
                       onTap: () => context.push(
                         AppRoutes.supportTicketDetailPath(t.id),
@@ -216,6 +361,7 @@ class _WorkerSupportPageState extends ConsumerState<WorkerSupportPage> {
           ),
         ],
       ),
-    );
+    ),
+  );
   }
 }

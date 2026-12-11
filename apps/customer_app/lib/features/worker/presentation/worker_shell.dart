@@ -18,13 +18,21 @@ class WorkerShell extends StatelessWidget {
   final Widget body;
   final bool showAppBar;
 
+  static const _tabs = <(String route, IconData icon, IconData activeIcon, String label)>[
+    (AppRoutes.workerHome, Icons.home_outlined, Icons.home, 'Home'),
+    (AppRoutes.workerJobs, Icons.work_outline, Icons.work, 'Jobs'),
+    (AppRoutes.workerSchedule, Icons.calendar_today_outlined, Icons.calendar_today, 'Schedule'),
+    (AppRoutes.workerInbox, Icons.chat_bubble_outline, Icons.chat_bubble, 'Inbox'),
+    (AppRoutes.workerProfile, Icons.person_outline, Icons.person, 'Profile'),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
 
-    final index = switch (currentRoute) {
+    final selectedIndex = switch (currentRoute) {
       AppRoutes.workerJobs => 1,
       AppRoutes.workerSchedule => 2,
       AppRoutes.workerInbox => 3,
@@ -36,49 +44,89 @@ class WorkerShell extends StatelessWidget {
       backgroundColor: isDark ? scheme.surface : ChColors.lightIvory,
       appBar: showAppBar && title != null ? AppBar(title: Text(title!)) : null,
       body: body,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: index,
-        onDestinationSelected: (i) {
-          switch (i) {
-            case 0:
-              context.go(AppRoutes.workerHome);
-            case 1:
-              context.go(AppRoutes.workerJobs);
-            case 2:
-              context.go(AppRoutes.workerSchedule);
-            case 3:
-              context.go(AppRoutes.workerInbox);
-            case 4:
-              context.go(AppRoutes.workerProfile);
-          }
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          border: Border(
+            top: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.work_outline),
-            selectedIcon: Icon(Icons.work),
-            label: 'Jobs',
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: ChSpacing.gutterSm,
+              vertical: ChSpacing.gutterXs,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                for (var i = 0; i < _tabs.length; i++)
+                  Expanded(
+                    child: _WorkerNavItem(
+                      icon: i == selectedIndex ? _tabs[i].$3 : _tabs[i].$2,
+                      label: _tabs[i].$4,
+                      selected: i == selectedIndex,
+                      onTap: () => context.go(_tabs[i].$1),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_today_outlined),
-            selectedIcon: Icon(Icons.calendar_today),
-            label: 'Schedule',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.chat_bubble_outline),
-            selectedIcon: Icon(Icons.chat_bubble),
-            label: 'Inbox',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WorkerNavItem extends StatelessWidget {
+  const _WorkerNavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final fg = selected ? scheme.onPrimary : scheme.onSurfaceVariant;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: ChRadius.fullAll,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 4,
+          vertical: 6,
+        ),
+        decoration: BoxDecoration(
+          color: selected ? scheme.primary : Colors.transparent,
+          borderRadius: ChRadius.fullAll,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 20, color: fg),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: ChTypography.labelSmall(color: fg).copyWith(
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

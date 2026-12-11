@@ -44,10 +44,15 @@ class WorkerHomePage extends ConsumerWidget {
             ref.invalidate(workerAssignmentsProvider);
           },
           child: ListView(
-            padding: ChSpacing.pagePadding,
+            padding: const EdgeInsets.fromLTRB(
+              ChSpacing.pageMargin,
+              ChSpacing.gutterMd,
+              ChSpacing.pageMargin,
+              ChSpacing.section,
+            ),
             children: [
               const WorkerDutyHeader(subtitleLabel: 'Worker Home'),
-              const SizedBox(height: ChSpacing.gutterLg),
+              const SizedBox(height: ChSpacing.gutterMd),
               profileAsync.when(
                 loading: () => const LinearProgressIndicator(),
                 error: (e, _) => ChCard(
@@ -64,7 +69,7 @@ class WorkerHomePage extends ConsumerWidget {
                     children: [
                       Text(
                         '${_greeting()}, $name',
-                        style: ChTypography.headlineLarge(
+                        style: ChTypography.headlineMedium(
                           color: scheme.onSurface,
                         ),
                       ),

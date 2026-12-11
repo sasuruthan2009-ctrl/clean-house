@@ -30,22 +30,38 @@ class _WorkerJobsPageState extends ConsumerState<WorkerJobsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final scheme = theme.colorScheme;
     final assignmentsAsync = ref.watch(workerAssignmentsProvider);
+
+    final sageBg =
+        isDark ? ChColors.darkSageContainer : ChColors.lightSageContainer;
+    final sageFg =
+        isDark ? ChColors.darkOnSageContainer : ChColors.lightOnSageContainer;
+    final cardBg = isDark ? ChColors.darkSurfaceContainerLow : scheme.surface;
+    final borderColor = scheme.outlineVariant.withValues(
+      alpha: isDark ? 0.55 : 0.75,
+    );
 
     return WorkerShell(
       currentRoute: AppRoutes.workerJobs,
       body: SafeArea(
         child: ListView(
-          padding: ChSpacing.pagePadding,
+          padding: const EdgeInsets.fromLTRB(
+            ChSpacing.pageMargin,
+            ChSpacing.gutterMd,
+            ChSpacing.pageMargin,
+            ChSpacing.section,
+          ),
           children: [
             const WorkerDutyHeader(),
-            const SizedBox(height: ChSpacing.gutterLg),
+            const SizedBox(height: ChSpacing.gutterMd),
             Text(
               'My Jobs',
-              style: ChTypography.headlineLarge(color: scheme.onSurface),
+              style: ChTypography.headlineMedium(color: scheme.onSurface),
             ),
-            const SizedBox(height: ChSpacing.gutterXs),
+            const SizedBox(height: 2),
             Text(
               'Manage your assigned visits.',
               style: ChTypography.bodyMedium(color: scheme.onSurfaceVariant),
@@ -152,17 +168,22 @@ class _WorkerJobsPageState extends ConsumerState<WorkerJobsPage> {
                     ),
                     const SizedBox(height: ChSpacing.gutterLg),
                     if (filtered.isEmpty)
-                      ChCard(
-                        backgroundColor: scheme.surfaceContainerLow,
+                      Container(
+                        padding: const EdgeInsets.all(ChSpacing.gutterLg),
+                        decoration: BoxDecoration(
+                          color: cardBg,
+                          borderRadius: ChRadius.lgAll,
+                          border: Border.all(color: borderColor),
+                        ),
                         child: Column(
                           children: [
                             Text(
                               'No assigned jobs',
-                              style: ChTypography.titleMedium(
+                              style: ChTypography.titleSmall(
                                 color: scheme.onSurface,
                               ),
                             ),
-                            const SizedBox(height: ChSpacing.gutterXs),
+                            const SizedBox(height: 4),
                             Text(
                               'New residential cleaning visits assigned to you will appear here.',
                               style: ChTypography.bodySmall(
@@ -186,53 +207,89 @@ class _WorkerJobsPageState extends ConsumerState<WorkerJobsPage> {
                       )
                     else
                       for (final job in filtered) ...[
-                        ChCard(
+                        InkWell(
+                          borderRadius: ChRadius.lgAll,
                           onTap: () => context.push(
                             AppRoutes.workerJobPath(job.id),
                           ),
-                          child: Row(
-                            children: [
-                              ClipRRect(
-                                borderRadius: ChRadius.mdAll,
-                                child: Image.asset(
-                                  'assets/images/worker-home-1.jpg',
-                                  width: 56,
-                                  height: 56,
-                                  fit: BoxFit.cover,
+                          child: Container(
+                            padding: const EdgeInsets.all(ChSpacing.gutterMd),
+                            decoration: BoxDecoration(
+                              color: cardBg,
+                              borderRadius: ChRadius.lgAll,
+                              border: Border.all(color: borderColor),
+                            ),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: ChRadius.mdAll,
+                                  child: Image.asset(
+                                    'assets/images/worker-home-1.jpg',
+                                    width: 56,
+                                    height: 56,
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: ChSpacing.gutterMd),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      job.serviceTitle,
-                                      style: ChTypography.titleSmall(
-                                        color: scheme.onSurface,
+                                const SizedBox(width: ChSpacing.gutterMd),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        job.serviceTitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: ChTypography.titleSmall(
+                                          color: scheme.onSurface,
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      '${job.bookingCode} · ${_formatTime(job.scheduledAt)}',
-                                      style: ChTypography.bodySmall(
-                                        color: scheme.onSurfaceVariant,
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        '${job.bookingCode} · ${_formatTime(job.scheduledAt)}',
+                                        style: ChTypography.bodySmall(
+                                          color: scheme.onSurfaceVariant,
+                                        ),
                                       ),
-                                    ),
-                                    Text(
-                                      job.status == WorkerJobStatus.assigned
-                                          ? 'Address protected until accepted'
-                                          : job.addressLabel,
-                                      style: ChTypography.bodySmall(
-                                        color: scheme.onSurfaceVariant,
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        job.status == WorkerJobStatus.assigned
+                                            ? 'Address protected until accepted'
+                                            : job.addressLabel,
+                                        style: ChTypography.bodySmall(
+                                          color: scheme.onSurfaceVariant,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              Chip(label: Text(job.status.label)),
-                            ],
+                                const SizedBox(width: ChSpacing.gutterSm),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: job.status ==
+                                            WorkerJobStatus.assigned
+                                        ? scheme.surfaceContainerLow
+                                        : sageBg,
+                                    borderRadius: ChRadius.fullAll,
+                                  ),
+                                  child: Text(
+                                    job.status.label,
+                                    style: ChTypography.labelSmall(
+                                      color: job.status ==
+                                              WorkerJobStatus.assigned
+                                          ? scheme.onSurfaceVariant
+                                          : sageFg,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         const SizedBox(height: ChSpacing.gutterSm),

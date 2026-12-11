@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/routes.dart';
 import '../data/auth_error_mapper.dart';
+import '../domain/auth_models.dart';
 import '../domain/auth_provider.dart';
 import 'widgets/auth_error_banner.dart';
 
@@ -42,18 +43,24 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _isNetworkError = false;
     });
     try {
-      await ref.read(authSessionProvider.notifier).signIn(
+      final res = await ref.read(authSessionProvider.notifier).signIn(
             email: _emailController.text,
             password: _passwordController.text,
           );
-      TextInput.finishAutofillContext();
+      if (res.status == AuthStatus.authenticated) {
+        TextInput.finishAutofillContext(shouldSave: true);
+      } else {
+        TextInput.finishAutofillContext(shouldSave: false);
+      }
     } on AppFailure catch (e) {
+      TextInput.finishAutofillContext(shouldSave: false);
       if (!mounted) return;
       setState(() {
         _errorText = e.message;
         _isNetworkError = e is NetworkFailure;
       });
     } catch (_) {
+      TextInput.finishAutofillContext(shouldSave: false);
       if (!mounted) return;
       setState(() {
         _errorText = AuthErrorMapper.unexpectedServerMessage;
@@ -145,6 +152,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           TextFormField(
                             controller: _passwordController,
                             obscureText: _obscurePassword,
+                            keyboardType: TextInputType.visiblePassword,
                             textInputAction: TextInputAction.done,
                             autofillHints: const [AutofillHints.password],
                             onFieldSubmitted: (_) =>
