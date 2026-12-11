@@ -11,6 +11,7 @@ import '../features/payments/presentation/payments_placeholder_page.dart';
 import '../features/reports/presentation/reports_placeholder_page.dart';
 import '../features/services/presentation/services_placeholder_page.dart';
 import '../features/settings/presentation/settings_placeholder_page.dart';
+import '../features/support/presentation/admin_support_page.dart';
 import '../shared/widgets/admin_module_placeholder_page.dart';
 import '../shared/widgets/admin_route_error_page.dart';
 import '../shared/widgets/admin_shell.dart';
@@ -71,12 +72,7 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: AdminRoutes.support,
             name: 'support',
-            builder: (context, state) => const AdminModulePlaceholderPage(
-              title: 'Client Support',
-              routePath: AdminRoutes.support,
-              icon: Icons.support_agent_outlined,
-              summary: 'Resolve escalated customer support tickets.',
-            ),
+            builder: (context, state) => const AdminSupportPage(),
           ),
           GoRoute(
             path: AdminRoutes.inbox,

@@ -56,6 +56,18 @@ abstract final class ChColors {
   static const Color strengthStrong = Color(0xFF39865A);
   static const Color strengthInactiveDark = Color(0xFF363636);
 
+  // Worker Stitch editorial & duty-status tokens
+  static const Color lightIvory = Color(0xFFFAF8F5);
+  static const Color lightSage = Color(0xFF4D6B57);
+  static const Color lightOnSage = Color(0xFFFFFFFF);
+  static const Color lightSageContainer = Color(0xFFEAF0EC);
+  static const Color lightOnSageContainer = Color(0xFF24382B);
+
+  static const Color darkSage = Color(0xFF8FA896);
+  static const Color darkOnSage = Color(0xFF141313);
+  static const Color darkSageContainer = Color(0xFF222D26);
+  static const Color darkOnSageContainer = Color(0xFFCFE0D4);
+
   static const ColorScheme lightScheme = ColorScheme(
     brightness: Brightness.light,
     primary: lightPrimary,

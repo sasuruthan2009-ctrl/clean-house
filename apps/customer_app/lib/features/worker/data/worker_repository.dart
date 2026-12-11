@@ -61,12 +61,20 @@ class SupabaseWorkerRepository implements WorkerRepository {
       final m = raw as Map<String, dynamic>;
       final b = (m['bookings'] as Map<String, dynamic>?) ?? const {};
       final addr = (b['ephemeral_address'] as Map<String, dynamic>?) ?? const {};
+      final addrParts = [
+        addr['line1']?.toString() ?? '',
+        addr['address_note']?.toString() ?? '',
+        addr['area']?.toString() ?? '',
+        addr['city_line']?.toString() ?? '',
+      ].map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
       return WorkerAssignment(
         id: m['id']?.toString() ?? '',
         bookingId: m['booking_id']?.toString() ?? '',
         bookingCode: b['booking_code']?.toString() ?? 'BOOKING',
         serviceTitle: b['service_title']?.toString() ?? 'Cleaning Visit',
-        addressLabel: addr['line1']?.toString() ?? 'Assigned Service Address',
+        addressLabel: addrParts.isEmpty
+            ? 'Assigned Service Address'
+            : addrParts.join(', '),
         scheduledAt:
             DateTime.tryParse(b['scheduled_at']?.toString() ?? '') ??
                 DateTime.now(),

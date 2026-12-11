@@ -20,16 +20,24 @@ abstract final class AppRoutes {
   static const String policy = '/policy';
   static const String support = '/support';
   static const String supportChat = '/support/chat';
+  static const String supportCreateTicket = '/support/tickets/new';
+  static const String supportTicketDetail = '/support/tickets/:ticketId';
 
   // Worker routes
   static const String workerHome = '/worker';
+  static const String workerJobs = '/worker/jobs';
+  static const String workerSchedule = '/worker/schedule';
   static const String workerAvailability = '/worker/availability';
   static const String workerJob = '/worker/job/:assignmentId';
   static const String workerInbox = '/worker/inbox';
   static const String workerProfile = '/worker/profile';
+  static const String workerSupport = '/worker/support';
+  static const String workerNotifications = '/worker/notifications';
 
   static String serviceDetailsPath(String id) => '/service-details/$id';
   static String trackingPath(String bookingId) => '/tracking/$bookingId';
   static String conversationPath(String id) => '/inbox/$id';
   static String workerJobPath(String id) => '/worker/job/$id';
+  static String supportTicketDetailPath(String ticketId) =>
+      '/support/tickets/$ticketId';
 }

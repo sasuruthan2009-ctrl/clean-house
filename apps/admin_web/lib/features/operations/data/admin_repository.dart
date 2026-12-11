@@ -56,9 +56,9 @@ class SupabaseAdminRepository implements AdminRepository {
           .eq('is_approved', true)
           .eq('is_available', true);
       final support = await client
-          .from('conversations')
+          .from('support_tickets')
           .select('id')
-          .eq('is_support', true);
+          .neq('status', 'Closed');
 
       final bookingRows = bookings as List<dynamic>;
       var pending = 0;

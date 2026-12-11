@@ -1,0 +1,1121 @@
+<!DOCTYPE html><html lang="en" class="dark" style="color-scheme: dark;"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Clean House — Worker Availability (Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="95a9ac44b38844b1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#181818',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#313030',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#5F5E5E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E5E2E1',
+        'light-on-secondary-container': '#1C1B1B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#1C1B1B',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1C1B1B',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F7F7',
+        'light-surface-container': '#F3F3F3',
+        'light-surface-container-high': '#EBEBEB',
+        'light-on-surface-variant': '#5F5E5E',
+        'light-outline': '#747878',
+        'light-outline-variant': '#E5E2E1',
+        'light-scrim': '#000000',
+        'light-ivory': '#FAF8F5',
+        'light-sage': '#4D6B57',
+        'light-on-sage': '#FFFFFF',
+        'light-sage-container': '#EAF0EC',
+        'light-on-sage-container': '#24382B',
+        'dark-primary': '#E5E2E1',
+        'dark-on-primary': '#181818',
+        'dark-primary-container': '#313030',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#C9C6C5',
+        'dark-on-secondary': '#1C1B1B',
+        'dark-secondary-container': '#474646',
+        'dark-on-secondary-container': '#E5E2E1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-background': '#141313',
+        'dark-on-background': '#E5E2E1',
+        'dark-surface': '#141313',
+        'dark-on-surface': '#E5E2E1',
+        'dark-surface-container-lowest': '#0E0E0E',
+        'dark-surface-container-low': '#1C1B1B',
+        'dark-surface-container': '#242323',
+        'dark-surface-container-high': '#2E2D2D',
+        'dark-on-surface-variant': '#C4C7C7',
+        'dark-outline': '#8E9192',
+        'dark-outline-variant': '#444748',
+        'dark-scrim': '#000000',
+        'dark-sage': '#8FA896',
+        'dark-on-sage': '#141313',
+        'dark-sage-container': '#222D26',
+        'dark-on-sage-container': '#CFE0D4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Spline Sans"', 'sans-serif'],
+        'headline': ['"Spline Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '15px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-dark-background text-dark-on-background font-body antialiased">
+  <div class="min-h-screen w-full bg-dark-background flex flex-col">
+
+    <!-- Editorial Header with Back Navigation (Worker Home Aesthetic) -->
+    <header class="px-page-margin pt-12 pb-gutter-md flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <button type="button" id="back-to-schedule-btn" data-component-id="button-icon-dark" data-component-type="button" data-component-variant="icon" aria-label="Back to My Schedule" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container text-dark-on-surface shadow-[0_2px_10px_rgba(0,0,0,0.28)] shrink-0 transition-transform duration-state-change ease-state-change hover:scale-105 active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"></path>
+          </svg>
+        </button>
+
+        <div id="unsaved-pill" class="hidden items-center gap-1.5 rounded-full bg-dark-surface-container-high text-dark-on-surface px-gutter-md py-1.5">
+          <span class="w-2 h-2 rounded-full bg-dark-sage shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm">Unsaved changes</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">
+          Availability
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+          Manage your availability for individual days.
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Daily Availability Workspace -->
+    <main class="px-page-margin pb-32 flex-1 flex flex-col gap-section">
+
+      <!-- Feedback Banner -->
+      <div id="feedback-banner" role="status" aria-live="polite" class="hidden rounded-lg p-gutter-md flex items-start gap-gutter-sm">
+        <span id="feedback-icon" class="shrink-0 mt-0.5"></span>
+        <div class="flex flex-col gap-0.5 min-w-0 flex-1">
+          <span id="feedback-title" data-design-text-token="label-md" class="font-body text-label-md"></span>
+          <p id="feedback-body" data-design-text-token="body-sm" class="font-body text-body-sm text-pretty"></p>
+        </div>
+      </div>
+
+      <!-- 1. Availability Status (Editorial Strip) -->
+      <section aria-label="Availability status" class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-dark-outline-variant/60">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span id="status-badge" class="inline-flex items-center gap-1.5 rounded-full bg-dark-sage-container text-dark-on-sage-container px-gutter-md py-1">
+              <span id="status-dot" class="w-2 h-2 rounded-full bg-dark-sage shrink-0"></span>
+              <span id="status-label" data-design-text-token="label-sm" class="font-body text-label-sm">Available</span>
+            </span>
+          </div>
+
+          <button type="button" id="duty-switch" role="switch" aria-checked="true" aria-label="Toggle availability for new assignments" class="relative inline-flex items-center w-12 h-7 rounded-full bg-dark-sage transition-colors duration-state-change ease-state-change shrink-0 p-1">
+            <span id="duty-switch-thumb" class="inline-block w-5 h-5 rounded-full bg-dark-on-sage shadow-[0_1px_4px_rgba(0,0,0,0.3)] transition-transform duration-state-change ease-state-change translate-x-5"></span>
+          </button>
+        </div>
+
+        <p id="status-explanation" data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">
+          You can receive new assignment offers for your available days.
+        </p>
+      </section>
+
+      <!-- 2. Daily Availability (Date Selector + Selected Day Editor) -->
+      <section aria-label="Daily availability" class="flex flex-col gap-gutter-md">
+        <!-- Compact Calendar Date Bar -->
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span id="calendar-month-label" data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-wider text-dark-on-surface-variant tabular-nums">
+            December 2026
+          </span>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" id="prev-dates-btn" aria-label="Previous days" class="w-8 h-8 rounded-full bg-dark-surface-container text-dark-on-surface flex items-center justify-center hover:bg-dark-surface-container-high transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6"></path>
+              </svg>
+            </button>
+            <button type="button" id="next-dates-btn" aria-label="Next days" class="w-8 h-8 rounded-full bg-dark-surface-container text-dark-on-surface flex items-center justify-center hover:bg-dark-surface-container-high transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18l6-6-6-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact 7-Date Strip -->
+        <div id="date-strip" role="listbox" aria-label="Choose a date" class="grid grid-cols-7 gap-gutter-xs"></div>
+
+        <!-- Selected Day Card (Primary Focus) -->
+        <article class="rounded-xl bg-dark-surface-container p-gutter-xl shadow-[0_14px_40px_rgba(0,0,0,0.38)] flex flex-col gap-gutter-lg">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span id="selected-date-eyebrow" data-design-text-token="label-sm" class="font-body text-label-sm uppercase tracking-wider text-dark-sage">
+                Today
+              </span>
+              <h2 id="selected-date-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">
+                Wednesday, Dec 9
+              </h2>
+            </div>
+
+            <button type="button" id="mark-day-unavail-btn" class="shrink-0 rounded-full bg-dark-surface-container-high text-dark-on-surface px-gutter-md py-1.5 hover:bg-dark-outline-variant transition-colors">
+              <span id="mark-day-unavail-label" data-design-text-token="label-sm" class="font-body text-label-sm">Mark day off</span>
+            </button>
+          </div>
+
+          <!-- State A: Configured Time Periods -->
+          <div id="day-periods-wrap" class="flex flex-col gap-gutter-sm">
+            <div id="day-periods-list" class="flex flex-col gap-gutter-sm"></div>
+            <p id="day-validation-error" class="hidden font-body text-body-sm text-dark-error" data-design-text-token="body-sm"></p>
+            <button type="button" id="add-period-btn" class="self-start inline-flex items-center gap-1.5 text-dark-sage hover:opacity-80 pt-1">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+              </svg>
+              <span data-design-text-token="label-md" class="font-body text-label-md">Add time period</span>
+            </button>
+          </div>
+
+          <!-- State B: Entire Day Marked Unavailable -->
+          <div id="day-unavailable-state" class="hidden rounded-lg bg-dark-surface-container-low p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-dark-on-surface">
+                Marked unavailable all day
+              </span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+                You will not receive new offers for this date.
+              </span>
+            </div>
+          </div>
+
+          <!-- State C: Empty State (No availability configured for selected day) -->
+          <div id="day-empty-state" class="hidden rounded-lg bg-dark-surface-container-low p-gutter-lg flex flex-col items-start gap-gutter-sm">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-dark-on-surface">
+              No availability configured for selected day
+            </span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant text-pretty">
+              Set start and end times if you are open to accept visits on this date.
+            </p>
+            <button type="button" id="configure-day-btn" class="rounded-full bg-dark-sage-container text-dark-on-sage-container px-gutter-md py-1.5 hover:opacity-85 transition-opacity">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm">Set available hours</span>
+            </button>
+          </div>
+
+          <!-- Save Action -->
+          <div class="pt-gutter-sm border-t border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
+            <button type="button" id="save-day-btn" data-component-id="button-primary-dark" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center rounded-full bg-dark-primary text-dark-on-primary px-gutter-xl py-gutter-md transition-opacity duration-state-change ease-state-change hover:opacity-90 active:opacity-80">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Save Availability</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3. Upcoming Unavailable Dates -->
+      <section aria-label="Upcoming unavailable dates" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">
+            Upcoming Unavailable Dates
+          </h2>
+          <button type="button" id="open-unavail-form-btn" class="inline-flex items-center gap-1 text-dark-sage hover:opacity-80 shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"></path>
+              <path d="M5 12h14"></path>
+            </svg>
+            <span data-design-text-token="label-md" class="font-body text-label-md">Add</span>
+          </button>
+        </div>
+
+        <!-- Inline Add / Edit Unavailable Period Form -->
+        <div id="unavail-form" class="hidden rounded-xl bg-dark-surface-container p-gutter-lg shadow-[0_8px_24px_rgba(0,0,0,0.3)] flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h3 id="unavail-form-title" data-design-text-token="title-sm" class="font-title text-title-sm text-dark-on-surface">
+              Add unavailable period
+            </h3>
+            <button type="button" id="cancel-unavail-form-btn" class="text-dark-on-surface-variant hover:text-dark-on-surface">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm">Cancel</span>
+            </button>
+          </div>
+
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Date</span>
+            <input id="unavail-date-input" type="date" value="2026-12-14" class="rounded-sm border border-dark-outline-variant bg-dark-surface-container-low px-gutter-sm py-gutter-sm font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+          </label>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">All day</span>
+            <button type="button" id="unavail-allday-switch" role="switch" aria-checked="false" class="relative inline-flex items-center w-10 h-6 rounded-full bg-dark-surface-container-high transition-colors duration-state-change p-0.5">
+              <span id="unavail-allday-thumb" class="inline-block w-5 h-5 rounded-full bg-dark-primary shadow-[0_1px_3px_rgba(0,0,0,0.3)] transition-transform duration-state-change translate-x-0"></span>
+            </button>
+          </div>
+
+          <div id="unavail-time-row" class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">From</span>
+              <input id="unavail-start-input" type="time" value="13:00" class="rounded-sm border border-dark-outline-variant bg-dark-surface-container-low px-gutter-sm py-gutter-sm font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">To</span>
+              <input id="unavail-end-input" type="time" value="17:00" class="rounded-sm border border-dark-outline-variant bg-dark-surface-container-low px-gutter-sm py-gutter-sm font-mono text-mono-sm text-dark-on-surface focus:border-dark-primary focus:ring-0">
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Reason (optional)</span>
+            <input id="unavail-reason-input" type="text" placeholder="e.g., Personal appointment" class="rounded-sm border border-dark-outline-variant bg-dark-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface placeholder:text-dark-outline focus:border-dark-primary focus:ring-0">
+          </label>
+
+          <p id="unavail-form-error" class="hidden font-body text-body-sm text-dark-error" data-design-text-token="body-sm"></p>
+
+          <button type="button" id="save-unavail-form-btn" class="w-full rounded-full bg-dark-primary text-dark-on-primary py-gutter-sm hover:opacity-90 transition-opacity">
+            <span id="save-unavail-form-label" data-design-text-token="label-md" class="font-body text-label-md">Save unavailable period</span>
+          </button>
+        </div>
+
+        <!-- Clean List of Upcoming Unavailable Dates -->
+        <div id="unavail-list" class="flex flex-col divide-y divide-dark-outline-variant/60"></div>
+
+        <!-- Empty State: No upcoming unavailable dates -->
+        <div id="unavail-empty-state" class="hidden rounded-lg bg-dark-surface-container-low p-gutter-lg flex items-center gap-gutter-md">
+          <span class="w-9 h-9 rounded-full bg-dark-surface-container flex items-center justify-center text-dark-on-surface-variant shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <path d="M16 2v4"></path>
+              <path d="M8 2v4"></path>
+              <path d="M3 10h18"></path>
+            </svg>
+          </span>
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-dark-on-surface">
+              No upcoming unavailable dates
+            </span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+              Any dates or hours you block off will appear here.
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Existing Assignments (For Selected Date) -->
+      <section aria-label="Existing assignments for selected date" class="flex flex-col gap-gutter-md pt-gutter-xs border-t border-dark-outline-variant/60">
+        <div class="flex flex-col gap-0.5">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-dark-on-surface">
+            Existing Assignments
+          </h2>
+          <p id="assignments-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">
+            Confirmed visits on Wednesday, Dec 9.
+          </p>
+        </div>
+
+        <!-- Conflict Warning Banner -->
+        <div id="assignment-conflict-banner" role="alert" class="hidden rounded-lg bg-dark-surface-container border border-dark-error/40 p-gutter-md flex items-start gap-gutter-sm">
+          <svg class="w-4 h-4 text-dark-error shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+            <path d="M12 9v4"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-error">
+              Overlapping availability change
+            </span>
+            <p id="assignment-conflict-text" data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface text-pretty"></p>
+          </div>
+        </div>
+
+        <!-- Confirmed Assignments List (Worker Home Timeline Style) -->
+        <div id="selected-day-assignments" class="flex flex-col divide-y divide-dark-outline-variant/60"></div>
+
+        <!-- Empty State: No assignment conflicts -->
+        <div id="no-conflicts-state" class="hidden rounded-lg bg-dark-sage-container p-gutter-md flex items-center gap-gutter-sm">
+          <span class="w-8 h-8 rounded-full bg-dark-surface-container flex items-center justify-center text-dark-sage shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+          </span>
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-dark-on-sage-container">
+              No assignment conflicts
+            </span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-sage-container">
+              Your availability for this date does not overlap any confirmed visits.
+            </span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Conflict Confirmation Modal -->
+    <div id="conflict-modal" role="dialog" aria-modal="true" aria-labelledby="conflict-modal-title" class="hidden fixed inset-0 z-50 bg-dark-scrim/70 flex items-end justify-center p-page-margin">
+      <div class="w-full max-w-[350px] rounded-xl bg-dark-surface-container p-gutter-xl shadow-[0_16px_40px_rgba(0,0,0,0.5)] flex flex-col gap-gutter-md mb-4">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="w-9 h-9 rounded-full bg-dark-surface-container-high flex items-center justify-center text-dark-error shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+              <path d="M12 9v4"></path>
+              <path d="M12 17h.01"></path>
+            </svg>
+          </span>
+          <div class="flex flex-col gap-1">
+            <h3 id="conflict-modal-title" data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">
+              Overlapping assignment
+            </h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">
+              This change overlaps a confirmed visit on this date. Saving will not cancel or modify your confirmed assignment.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <button type="button" id="modal-save-anyway-btn" class="w-full rounded-full bg-dark-primary text-dark-on-primary py-gutter-md hover:opacity-90 transition-opacity">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Save Anyway</span>
+          </button>
+          <button type="button" id="modal-review-btn" class="w-full rounded-full bg-dark-surface-container-high text-dark-on-surface py-gutter-md hover:bg-dark-outline-variant transition-colors">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Review Hours</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Bottom Navigation (Exact Order: Home, Jobs, Schedule, Inbox, Profile — Schedule Selected) -->
+    <nav aria-label="Worker primary navigation" data-component-id="tabs-with-icon-dark" data-component-type="tabs" data-component-variant="with-icon" class="fixed bottom-5 left-0 right-0 mx-auto w-[calc(100%-40px)] max-w-[350px] z-30">
+      <div role="tablist" aria-label="Worker destinations" class="grid grid-cols-5 items-center rounded-full bg-dark-surface-container-high p-gutter-xs shadow-[0_8px_30px_rgba(0,0,0,0.40)]">
+        <button role="tab" id="nav-worker-home" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-0.5 py-gutter-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5"></path>
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+          </svg>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm">Home</span>
+        </button>
+
+        <button role="tab" id="nav-worker-jobs" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-0.5 py-gutter-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+            <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm">Jobs</span>
+        </button>
+
+        <button role="tab" id="nav-worker-schedule" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-0.5 py-gutter-sm rounded-full bg-dark-primary text-dark-on-primary transition-colors duration-state-change ease-state-change">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <path d="M16 2v4"></path>
+            <path d="M8 2v4"></path>
+            <path d="M3 10h18"></path>
+          </svg>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm">Schedule</span>
+        </button>
+
+        <button role="tab" id="nav-worker-inbox" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-0.5 py-gutter-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm">Inbox</span>
+        </button>
+
+        <button role="tab" id="nav-worker-profile" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-0.5 py-gutter-sm rounded-full text-dark-on-surface-variant hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5"></circle>
+            <path d="M5 20a7 7 0 0 1 14 0"></path>
+          </svg>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm">Profile</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      var dates = [
+        { iso: '2026-12-09', shortDay: 'Wed', dayNum: '9', fullLabel: 'Wednesday, Dec 9', eyebrow: 'Today' },
+        { iso: '2026-12-10', shortDay: 'Thu', dayNum: '10', fullLabel: 'Thursday, Dec 10', eyebrow: 'Tomorrow' },
+        { iso: '2026-12-11', shortDay: 'Fri', dayNum: '11', fullLabel: 'Friday, Dec 11', eyebrow: 'Upcoming' },
+        { iso: '2026-12-12', shortDay: 'Sat', dayNum: '12', fullLabel: 'Saturday, Dec 12', eyebrow: 'Upcoming' },
+        { iso: '2026-12-13', shortDay: 'Sun', dayNum: '13', fullLabel: 'Sunday, Dec 13', eyebrow: 'Upcoming' },
+        { iso: '2026-12-14', shortDay: 'Mon', dayNum: '14', fullLabel: 'Monday, Dec 14', eyebrow: 'Upcoming' },
+        { iso: '2026-12-15', shortDay: 'Tue', dayNum: '15', fullLabel: 'Tuesday, Dec 15', eyebrow: 'Upcoming' }
+      ];
+
+      var state = {
+        isAvailable: true,
+        selectedDate: '2026-12-09',
+        dirty: false,
+        editingUnavailId: null,
+        dailyAvailability: {
+          '2026-12-09': { mode: 'available', periods: [{ start: '09:00', end: '13:00' }, { start: '14:00', end: '20:30' }] },
+          '2026-12-10': { mode: 'available', periods: [{ start: '09:00', end: '17:00' }] },
+          '2026-12-11': { mode: 'available', periods: [{ start: '09:00', end: '16:00' }] },
+          '2026-12-12': { mode: 'available', periods: [{ start: '09:00', end: '13:30' }] },
+          '2026-12-13': { mode: 'empty', periods: [] },
+          '2026-12-14': { mode: 'available', periods: [{ start: '08:30', end: '16:30' }] },
+          '2026-12-15': { mode: 'unavailable', periods: [] }
+        },
+        unavailableDates: [
+          { id: 'u-1', date: '2026-12-12', allDay: false, startTime: '14:00', endTime: '17:00', reason: 'Dentist appointment (Sample)' },
+          { id: 'u-2', date: '2026-12-15', allDay: true, startTime: '', endTime: '', reason: 'Personal day (Sample)' }
+        ],
+        assignments: {
+          '2026-12-09': [
+            { ref: 'CH-8492', service: 'Deep Home Cleaning', startTime: '14:00', endTime: '18:00' },
+            { ref: 'CH-8504', service: 'Kitchen Cleaning', startTime: '18:30', endTime: '20:00' }
+          ],
+          '2026-12-10': [
+            { ref: 'CH-8519', service: 'Sofa & Upholstery Cleaning', startTime: '10:00', endTime: '11:15' }
+          ],
+          '2026-12-12': [
+            { ref: 'CH-8495', service: 'Deep Kitchen Cleaning', startTime: '13:30', endTime: '16:00' }
+          ]
+        }
+      };
+
+      var dutySwitch = document.getElementById('duty-switch');
+      var dutyThumb = document.getElementById('duty-switch-thumb');
+      var statusBadge = document.getElementById('status-badge');
+      var statusDot = document.getElementById('status-dot');
+      var statusLabel = document.getElementById('status-label');
+      var statusExplanation = document.getElementById('status-explanation');
+      var unsavedPill = document.getElementById('unsaved-pill');
+      var feedbackBanner = document.getElementById('feedback-banner');
+      var feedbackIcon = document.getElementById('feedback-icon');
+      var feedbackTitle = document.getElementById('feedback-title');
+      var feedbackBody = document.getElementById('feedback-body');
+
+      var dateStrip = document.getElementById('date-strip');
+      var selectedEyebrow = document.getElementById('selected-date-eyebrow');
+      var selectedHeading = document.getElementById('selected-date-heading');
+      var markDayUnavailBtn = document.getElementById('mark-day-unavail-btn');
+      var markDayUnavailLabel = document.getElementById('mark-day-unavail-label');
+      var dayPeriodsWrap = document.getElementById('day-periods-wrap');
+      var dayPeriodsList = document.getElementById('day-periods-list');
+      var dayValidationError = document.getElementById('day-validation-error');
+      var addPeriodBtn = document.getElementById('add-period-btn');
+      var dayUnavailableState = document.getElementById('day-unavailable-state');
+      var dayEmptyState = document.getElementById('day-empty-state');
+      var configureDayBtn = document.getElementById('configure-day-btn');
+      var saveDayBtn = document.getElementById('save-day-btn');
+
+      var openUnavailFormBtn = document.getElementById('open-unavail-form-btn');
+      var unavailForm = document.getElementById('unavail-form');
+      var unavailFormTitle = document.getElementById('unavail-form-title');
+      var cancelUnavailFormBtn = document.getElementById('cancel-unavail-form-btn');
+      var unavailDateInput = document.getElementById('unavail-date-input');
+      var unavailAlldaySwitch = document.getElementById('unavail-allday-switch');
+      var unavailAlldayThumb = document.getElementById('unavail-allday-thumb');
+      var unavailTimeRow = document.getElementById('unavail-time-row');
+      var unavailStartInput = document.getElementById('unavail-start-input');
+      var unavailEndInput = document.getElementById('unavail-end-input');
+      var unavailReasonInput = document.getElementById('unavail-reason-input');
+      var unavailFormError = document.getElementById('unavail-form-error');
+      var saveUnavailFormBtn = document.getElementById('save-unavail-form-btn');
+      var unavailList = document.getElementById('unavail-list');
+      var unavailEmptyState = document.getElementById('unavail-empty-state');
+
+      var assignmentsSubtitle = document.getElementById('assignments-subtitle');
+      var conflictBanner = document.getElementById('assignment-conflict-banner');
+      var conflictText = document.getElementById('assignment-conflict-text');
+      var selectedDayAssignments = document.getElementById('selected-day-assignments');
+      var noConflictsState = document.getElementById('no-conflicts-state');
+
+      var conflictModal = document.getElementById('conflict-modal');
+      var modalSaveAnywayBtn = document.getElementById('modal-save-anyway-btn');
+      var modalReviewBtn = document.getElementById('modal-review-btn');
+
+      var isAllDayForm = false;
+
+      function toMinutes(t) {
+        if (!t) return 0;
+        var p = t.split(':');
+        return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+      }
+
+      function formatTime12(t) {
+        if (!t) return '';
+        var p = t.split(':');
+        var h = parseInt(p[0], 10);
+        var m = p[1];
+        var suf = h >= 12 ? 'PM' : 'AM';
+        var h12 = h % 12 || 12;
+        return h12 + ':' + m + ' ' + suf;
+      }
+
+      function markDirty() {
+        state.dirty = true;
+        unsavedPill.classList.remove('hidden');
+        unsavedPill.classList.add('inline-flex');
+      }
+
+      function clearDirty() {
+        state.dirty = false;
+        unsavedPill.classList.add('hidden');
+        unsavedPill.classList.remove('inline-flex');
+      }
+
+      function showFeedback(type, title, body) {
+        feedbackBanner.classList.remove('hidden', 'bg-dark-sage-container', 'text-dark-on-sage-container', 'bg-dark-surface-container', 'border', 'border-dark-error/40');
+        if (type === 'success') {
+          feedbackBanner.classList.add('bg-dark-sage-container', 'text-dark-on-sage-container');
+          feedbackIcon.innerHTML = '<svg class="w-4 h-4 text-dark-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>';
+          feedbackTitle.className = 'font-body text-label-md text-dark-on-sage-container';
+          feedbackBody.className = 'font-body text-body-sm text-dark-on-sage-container text-pretty';
+        } else {
+          feedbackBanner.classList.add('bg-dark-surface-container', 'border', 'border-dark-error/40');
+          feedbackIcon.innerHTML = '<svg class="w-4 h-4 text-dark-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>';
+          feedbackTitle.className = 'font-body text-label-md text-dark-error';
+          feedbackBody.className = 'font-body text-body-sm text-dark-on-surface text-pretty';
+        }
+        feedbackTitle.textContent = title;
+        feedbackBody.textContent = body;
+      }
+
+      function renderStatus() {
+        dutySwitch.setAttribute('aria-checked', state.isAvailable ? 'true' : 'false');
+        if (state.isAvailable) {
+          dutySwitch.className = 'relative inline-flex items-center w-12 h-7 rounded-full bg-dark-sage transition-colors duration-state-change ease-state-change shrink-0 p-1';
+          dutyThumb.className = 'inline-block w-5 h-5 rounded-full bg-dark-on-sage shadow-[0_1px_4px_rgba(0,0,0,0.3)] transition-transform duration-state-change ease-state-change translate-x-5';
+          statusBadge.className = 'inline-flex items-center gap-1.5 rounded-full bg-dark-sage-container text-dark-on-sage-container px-gutter-md py-1';
+          statusDot.className = 'w-2 h-2 rounded-full bg-dark-sage shrink-0';
+          statusLabel.textContent = 'Available';
+          statusExplanation.textContent = 'You can receive new assignment offers for your available days.';
+        } else {
+          dutySwitch.className = 'relative inline-flex items-center w-12 h-7 rounded-full bg-dark-surface-container-high transition-colors duration-state-change ease-state-change shrink-0 p-1';
+          dutyThumb.className = 'inline-block w-5 h-5 rounded-full bg-dark-primary shadow-[0_1px_4px_rgba(0,0,0,0.3)] transition-transform duration-state-change ease-state-change translate-x-0';
+          statusBadge.className = 'inline-flex items-center gap-1.5 rounded-full bg-dark-surface-container-high text-dark-on-surface-variant px-gutter-md py-1';
+          statusDot.className = 'w-2 h-2 rounded-full bg-dark-outline shrink-0';
+          statusLabel.textContent = 'Unavailable';
+          statusExplanation.textContent = 'You will not receive new assignment offers. Existing confirmed assignments remain scheduled.';
+        }
+      }
+
+      function renderDateStrip() {
+        dateStrip.innerHTML = '';
+        dates.forEach(function (d) {
+          var isSelected = d.iso === state.selectedDate;
+          var dayData = state.dailyAvailability[d.iso] || { mode: 'empty', periods: [] };
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('role', 'option');
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          btn.className = 'flex flex-col items-center justify-center gap-1 py-gutter-sm rounded-lg transition-colors duration-state-change ' +
+            (isSelected
+              ? 'bg-dark-primary text-dark-on-primary shadow-[0_4px_12px_rgba(0,0,0,0.35)]'
+              : 'bg-dark-surface-container text-dark-on-surface hover:bg-dark-surface-container-high');
+
+          var dayLbl = document.createElement('span');
+          dayLbl.setAttribute('data-design-text-token', 'label-sm');
+          dayLbl.className = 'font-body text-label-sm ' + (isSelected ? 'text-dark-on-primary' : 'text-dark-on-surface-variant');
+          dayLbl.textContent = d.shortDay;
+
+          var numLbl = document.createElement('span');
+          numLbl.setAttribute('data-design-text-token', 'title-sm');
+          numLbl.className = 'font-title text-title-sm tabular-nums ' + (isSelected ? 'text-dark-on-primary' : 'text-dark-on-surface');
+          numLbl.textContent = d.dayNum;
+
+          var dot = document.createElement('span');
+          dot.className = 'w-1.5 h-1.5 rounded-full ' + (
+            dayData.mode === 'available'
+              ? (isSelected ? 'bg-dark-on-primary' : 'bg-dark-sage')
+              : (dayData.mode === 'unavailable' ? 'bg-dark-error' : 'bg-transparent')
+          );
+
+          btn.appendChild(dayLbl);
+          btn.appendChild(numLbl);
+          btn.appendChild(dot);
+
+          btn.addEventListener('click', function () {
+            state.selectedDate = d.iso;
+            renderDateStrip();
+            renderSelectedDay();
+            renderSelectedDayAssignments();
+          });
+
+          dateStrip.appendChild(btn);
+        });
+      }
+
+      function validateDayPeriods(periods) {
+        for (var i = 0; i < periods.length; i++) {
+          if (toMinutes(periods[i].end) <= toMinutes(periods[i].start)) {
+            return 'End time must be after start time.';
+          }
+        }
+        if (periods.length > 1) {
+          var sorted = periods.slice().sort(function (a, b) {
+            return toMinutes(a.start) - toMinutes(b.start);
+          });
+          for (var j = 1; j < sorted.length; j++) {
+            if (toMinutes(sorted[j].start) < toMinutes(sorted[j - 1].end)) {
+              return 'Time periods on the same day cannot overlap.';
+            }
+          }
+        }
+        return '';
+      }
+
+      function renderSelectedDay() {
+        var meta = dates.find(function (d) { return d.iso === state.selectedDate; });
+        var dayData = state.dailyAvailability[state.selectedDate] || { mode: 'empty', periods: [] };
+        selectedEyebrow.textContent = meta ? meta.eyebrow : 'Selected Date';
+        selectedHeading.textContent = meta ? meta.fullLabel : state.selectedDate;
+
+        dayPeriodsWrap.classList.add('hidden');
+        dayUnavailableState.classList.add('hidden');
+        dayEmptyState.classList.add('hidden');
+
+        if (dayData.mode === 'unavailable') {
+          markDayUnavailLabel.textContent = 'Set available';
+          dayUnavailableState.classList.remove('hidden');
+        } else if (dayData.mode === 'empty' || dayData.periods.length === 0) {
+          markDayUnavailLabel.textContent = 'Mark day off';
+          dayEmptyState.classList.remove('hidden');
+        } else {
+          markDayUnavailLabel.textContent = 'Mark day off';
+          dayPeriodsWrap.classList.remove('hidden');
+          dayPeriodsList.innerHTML = '';
+
+          dayData.periods.forEach(function (period, idx) {
+            var row = document.createElement('div');
+            row.className = 'flex items-center gap-gutter-xs';
+
+            var sInput = document.createElement('input');
+            sInput.type = 'time';
+            sInput.value = period.start;
+            sInput.setAttribute('aria-label', 'Start time period ' + (idx + 1));
+            sInput.className = 'flex-1 min-w-0 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low px-gutter-sm py-gutter-sm font-mono text-mono-sm text-dark-on-surface tabular-nums focus:border-dark-primary focus:ring-0';
+            sInput.addEventListener('change', function (e) {
+              dayData.periods[idx].start = e.target.value;
+              markDirty();
+              renderSelectedDay();
+              renderSelectedDayAssignments();
+            });
+
+            var sep = document.createElement('span');
+            sep.setAttribute('data-design-text-token', 'body-sm');
+            sep.className = 'font-body text-body-sm text-dark-on-surface-variant shrink-0';
+            sep.textContent = 'to';
+
+            var eInput = document.createElement('input');
+            eInput.type = 'time';
+            eInput.value = period.end;
+            eInput.setAttribute('aria-label', 'End time period ' + (idx + 1));
+            eInput.className = 'flex-1 min-w-0 rounded-sm border border-dark-outline-variant bg-dark-surface-container-low px-gutter-sm py-gutter-sm font-mono text-mono-sm text-dark-on-surface tabular-nums focus:border-dark-primary focus:ring-0';
+            eInput.addEventListener('change', function (e) {
+              dayData.periods[idx].end = e.target.value;
+              markDirty();
+              renderSelectedDay();
+              renderSelectedDayAssignments();
+            });
+
+            row.appendChild(sInput);
+            row.appendChild(sep);
+            row.appendChild(eInput);
+
+            if (dayData.periods.length > 1) {
+              var rmBtn = document.createElement('button');
+              rmBtn.type = 'button';
+              rmBtn.setAttribute('aria-label', 'Remove time period');
+              rmBtn.className = 'w-8 h-8 rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-error flex items-center justify-center shrink-0 transition-colors';
+              rmBtn.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>';
+              rmBtn.addEventListener('click', function () {
+                dayData.periods.splice(idx, 1);
+                markDirty();
+                renderSelectedDay();
+                renderSelectedDayAssignments();
+              });
+              row.appendChild(rmBtn);
+            }
+
+            dayPeriodsList.appendChild(row);
+          });
+
+          var err = validateDayPeriods(dayData.periods);
+          if (err) {
+            dayValidationError.textContent = err;
+            dayValidationError.classList.remove('hidden');
+          } else {
+            dayValidationError.classList.add('hidden');
+          }
+        }
+      }
+
+      function renderUnavailableDates() {
+        if (state.unavailableDates.length === 0) {
+          unavailList.classList.add('hidden');
+          unavailEmptyState.classList.remove('hidden');
+          return;
+        }
+        unavailList.classList.remove('hidden');
+        unavailEmptyState.classList.add('hidden');
+        unavailList.innerHTML = '';
+
+        state.unavailableDates.forEach(function (item) {
+          var row = document.createElement('div');
+          row.className = 'py-gutter-md flex items-start justify-between gap-gutter-sm';
+
+          var left = document.createElement('div');
+          left.className = 'flex flex-col gap-0.5 min-w-0';
+
+          var dateText = document.createElement('span');
+          dateText.setAttribute('data-design-text-token', 'title-sm');
+          dateText.className = 'font-title text-title-sm text-dark-on-surface tabular-nums';
+          dateText.textContent = item.date;
+
+          var timeText = document.createElement('span');
+          timeText.setAttribute('data-design-text-token', 'mono-sm');
+          timeText.className = 'font-mono text-mono-sm text-dark-on-surface-variant tabular-nums';
+          timeText.textContent = item.allDay ? 'All day unavailable' : formatTime12(item.startTime) + ' – ' + formatTime12(item.endTime);
+
+          left.appendChild(dateText);
+          left.appendChild(timeText);
+
+          if (item.reason) {
+            var reasonText = document.createElement('span');
+            reasonText.setAttribute('data-design-text-token', 'body-sm');
+            reasonText.className = 'font-body text-body-sm text-dark-on-surface-variant';
+            reasonText.textContent = item.reason;
+            left.appendChild(reasonText);
+          }
+
+          var actions = document.createElement('div');
+          actions.className = 'flex items-center gap-gutter-xs shrink-0';
+
+          var editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.setAttribute('aria-label', 'Edit unavailable period');
+          editBtn.className = 'w-8 h-8 rounded-full bg-dark-surface-container text-dark-on-surface-variant hover:text-dark-on-surface flex items-center justify-center';
+          editBtn.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>';
+          editBtn.addEventListener('click', function () {
+            state.editingUnavailId = item.id;
+            unavailFormTitle.textContent = 'Edit unavailable period';
+            unavailDateInput.value = item.date;
+            isAllDayForm = item.allDay;
+            updateAllDaySwitchUI();
+            if (!item.allDay) {
+              unavailStartInput.value = item.startTime;
+              unavailEndInput.value = item.endTime;
+            }
+            unavailReasonInput.value = item.reason || '';
+            unavailFormError.classList.add('hidden');
+            unavailForm.classList.remove('hidden');
+          });
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.setAttribute('aria-label', 'Remove unavailable period');
+          delBtn.className = 'w-8 h-8 rounded-full bg-dark-surface-container text-dark-on-surface-variant hover:text-dark-error flex items-center justify-center';
+          delBtn.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+          delBtn.addEventListener('click', function () {
+            state.unavailableDates = state.unavailableDates.filter(function (u) { return u.id !== item.id; });
+            markDirty();
+            renderUnavailableDates();
+            renderSelectedDayAssignments();
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          row.appendChild(left);
+          row.appendChild(actions);
+          unavailList.appendChild(row);
+        });
+      }
+
+      function getSelectedDayConflicts() {
+        var jobs = state.assignments[state.selectedDate] || [];
+        var dayData = state.dailyAvailability[state.selectedDate] || { mode: 'empty', periods: [] };
+        var unavailForDay = state.unavailableDates.filter(function (u) { return u.date === state.selectedDate; });
+        var conflicts = [];
+
+        jobs.forEach(function (job) {
+          var jStart = toMinutes(job.startTime);
+          var jEnd = toMinutes(job.endTime);
+
+          if (dayData.mode === 'unavailable') {
+            conflicts.push(job.service + ' (' + formatTime12(job.startTime) + ' – ' + formatTime12(job.endTime) + ') is confirmed on a day marked unavailable.');
+            return;
+          }
+          if (dayData.mode === 'available' && dayData.periods.length > 0) {
+            var fits = dayData.periods.some(function (p) {
+              return jStart >= toMinutes(p.start) && jEnd <= toMinutes(p.end);
+            });
+            if (!fits) {
+              conflicts.push(job.service + ' (' + formatTime12(job.startTime) + ' – ' + formatTime12(job.endTime) + ') falls outside your selected hours.');
+              return;
+            }
+          }
+          unavailForDay.forEach(function (u) {
+            if (u.allDay || (jStart < toMinutes(u.endTime) && jEnd > toMinutes(u.startTime))) {
+              conflicts.push(job.service + ' overlaps your unavailable time on this date.');
+            }
+          });
+        });
+
+        return conflicts;
+      }
+
+      function renderSelectedDayAssignments() {
+        var meta = dates.find(function (d) { return d.iso === state.selectedDate; });
+        assignmentsSubtitle.textContent = 'Confirmed visits on ' + (meta ? meta.fullLabel : state.selectedDate) + '.';
+
+        var jobs = state.assignments[state.selectedDate] || [];
+        var conflicts = getSelectedDayConflicts();
+
+        if (conflicts.length > 0) {
+          conflictBanner.classList.remove('hidden');
+          conflictText.textContent = conflicts[0] + ' Confirmed assignments are never automatically cancelled or modified.';
+          noConflictsState.classList.add('hidden');
+        } else {
+          conflictBanner.classList.add('hidden');
+          noConflictsState.classList.remove('hidden');
+        }
+
+        selectedDayAssignments.innerHTML = '';
+        jobs.forEach(function (job) {
+          var row = document.createElement('div');
+          row.className = 'py-gutter-md flex items-center justify-between gap-gutter-sm';
+
+          var left = document.createElement('div');
+          left.className = 'flex items-center gap-gutter-sm min-w-0';
+
+          var dot = document.createElement('span');
+          dot.className = 'w-2 h-2 rounded-full bg-dark-sage shrink-0';
+
+          var info = document.createElement('div');
+          info.className = 'flex flex-col gap-0.5 min-w-0';
+
+          var title = document.createElement('span');
+          title.setAttribute('data-design-text-token', 'title-md');
+          title.className = 'font-title text-title-md text-dark-on-surface';
+          title.textContent = job.service;
+
+          var time = document.createElement('span');
+          time.setAttribute('data-design-text-token', 'body-sm');
+          time.className = 'font-body text-body-sm text-dark-on-surface-variant tabular-nums';
+          time.textContent = formatTime12(job.startTime) + ' – ' + formatTime12(job.endTime) + ' · ' + job.ref;
+
+          info.appendChild(title);
+          info.appendChild(time);
+          left.appendChild(dot);
+          left.appendChild(info);
+
+          var badge = document.createElement('span');
+          badge.setAttribute('data-design-text-token', 'label-sm');
+          badge.className = 'font-body text-label-sm rounded-full bg-dark-sage-container text-dark-on-sage-container px-gutter-sm py-0.5 shrink-0';
+          badge.textContent = 'Confirmed';
+
+          row.appendChild(left);
+          row.appendChild(badge);
+          selectedDayAssignments.appendChild(row);
+        });
+      }
+
+      function updateAllDaySwitchUI() {
+        unavailAlldaySwitch.setAttribute('aria-checked', isAllDayForm ? 'true' : 'false');
+        unavailAlldaySwitch.className = 'relative inline-flex items-center w-10 h-6 rounded-full transition-colors duration-state-change p-0.5 ' + (isAllDayForm ? 'bg-dark-sage' : 'bg-dark-surface-container-high');
+        unavailAlldayThumb.className = 'inline-block w-5 h-5 rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.3)] transition-transform duration-state-change ' + (isAllDayForm ? 'bg-dark-on-sage translate-x-4' : 'bg-dark-primary translate-x-0');
+        if (isAllDayForm) {
+          unavailTimeRow.classList.add('hidden');
+        } else {
+          unavailTimeRow.classList.remove('hidden');
+        }
+      }
+
+      dutySwitch.addEventListener('click', function () {
+        state.isAvailable = !state.isAvailable;
+        markDirty();
+        renderStatus();
+      });
+
+      markDayUnavailBtn.addEventListener('click', function () {
+        var dayData = state.dailyAvailability[state.selectedDate] || { mode: 'empty', periods: [] };
+        if (dayData.mode === 'unavailable') {
+          state.dailyAvailability[state.selectedDate] = { mode: 'available', periods: [{ start: '09:00', end: '17:00' }] };
+        } else {
+          state.dailyAvailability[state.selectedDate] = { mode: 'unavailable', periods: [] };
+        }
+        markDirty();
+        renderDateStrip();
+        renderSelectedDay();
+        renderSelectedDayAssignments();
+      });
+
+      configureDayBtn.addEventListener('click', function () {
+        state.dailyAvailability[state.selectedDate] = { mode: 'available', periods: [{ start: '09:00', end: '17:00' }] };
+        markDirty();
+        renderDateStrip();
+        renderSelectedDay();
+        renderSelectedDayAssignments();
+      });
+
+      addPeriodBtn.addEventListener('click', function () {
+        var dayData = state.dailyAvailability[state.selectedDate];
+        dayData.periods.push({ start: '14:00', end: '18:00' });
+        markDirty();
+        renderSelectedDay();
+        renderSelectedDayAssignments();
+      });
+
+      openUnavailFormBtn.addEventListener('click', function () {
+        state.editingUnavailId = null;
+        unavailFormTitle.textContent = 'Add unavailable period';
+        unavailDateInput.value = state.selectedDate;
+        isAllDayForm = false;
+        updateAllDaySwitchUI();
+        unavailReasonInput.value = '';
+        unavailFormError.classList.add('hidden');
+        unavailForm.classList.remove('hidden');
+      });
+
+      cancelUnavailFormBtn.addEventListener('click', function () {
+        unavailForm.classList.add('hidden');
+      });
+
+      unavailAlldaySwitch.addEventListener('click', function () {
+        isAllDayForm = !isAllDayForm;
+        updateAllDaySwitchUI();
+      });
+
+      saveUnavailFormBtn.addEventListener('click', function () {
+        var dVal = unavailDateInput.value;
+        var sVal = unavailStartInput.value;
+        var eVal = unavailEndInput.value;
+        var rVal = unavailReasonInput.value.trim();
+
+        if (!dVal) {
+          unavailFormError.textContent = 'Please select a date.';
+          unavailFormError.classList.remove('hidden');
+          return;
+        }
+        if (!isAllDayForm && toMinutes(eVal) <= toMinutes(sVal)) {
+          unavailFormError.textContent = 'End time must be after start time.';
+          unavailFormError.classList.remove('hidden');
+          return;
+        }
+        unavailFormError.classList.add('hidden');
+
+        if (state.editingUnavailId) {
+          state.unavailableDates = state.unavailableDates.map(function (u) {
+            if (u.id === state.editingUnavailId) {
+              return { id: u.id, date: dVal, allDay: isAllDayForm, startTime: sVal, endTime: eVal, reason: rVal };
+            }
+            return u;
+          });
+        } else {
+          state.unavailableDates.push({
+            id: 'u-' + Date.now(),
+            date: dVal,
+            allDay: isAllDayForm,
+            startTime: sVal,
+            endTime: eVal,
+            reason: rVal
+          });
+        }
+        unavailForm.classList.add('hidden');
+        markDirty();
+        renderUnavailableDates();
+        renderSelectedDayAssignments();
+      });
+
+      function commitSave() {
+        clearDirty();
+        showFeedback('success', 'Availability saved', 'Your daily availability has been updated.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      saveDayBtn.addEventListener('click', function () {
+        var dayData = state.dailyAvailability[state.selectedDate] || { mode: 'empty', periods: [] };
+        if (dayData.mode === 'available') {
+          var err = validateDayPeriods(dayData.periods);
+          if (err) {
+            showFeedback('error', 'Unable to save', err);
+            return;
+          }
+        }
+        var conflicts = getSelectedDayConflicts();
+        if (conflicts.length > 0) {
+          conflictModal.classList.remove('hidden');
+          return;
+        }
+        commitSave();
+      });
+
+      modalSaveAnywayBtn.addEventListener('click', function () {
+        conflictModal.classList.add('hidden');
+        commitSave();
+      });
+
+      modalReviewBtn.addEventListener('click', function () {
+        conflictModal.classList.add('hidden');
+      });
+
+      renderStatus();
+      renderDateStrip();
+      renderSelectedDay();
+      renderUnavailableDates();
+      renderSelectedDayAssignments();
+    })();
+  </script>
+
+
+</body></html>

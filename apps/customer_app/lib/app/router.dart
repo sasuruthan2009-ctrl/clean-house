@@ -24,12 +24,19 @@ import '../features/search/presentation/search_page.dart';
 import '../features/service_details/presentation/service_details_page.dart';
 import '../features/services/presentation/services_page.dart';
 import '../features/settings/presentation/settings_page.dart';
+import '../features/support/domain/support_models.dart';
+import '../features/support/presentation/create_ticket_page.dart';
 import '../features/support/presentation/support_page.dart';
+import '../features/support/presentation/ticket_detail_page.dart';
 import '../features/worker/presentation/worker_availability_page.dart';
 import '../features/worker/presentation/worker_home_page.dart';
 import '../features/worker/presentation/worker_inbox_page.dart';
 import '../features/worker/presentation/worker_job_detail_page.dart';
+import '../features/worker/presentation/worker_jobs_page.dart';
+import '../features/worker/presentation/worker_notifications_page.dart';
 import '../features/worker/presentation/worker_profile_page.dart';
+import '../features/worker/presentation/worker_schedule_page.dart';
+import '../features/worker/presentation/worker_support_page.dart';
 import '../shared/widgets/route_error_page.dart';
 import 'routes.dart';
 
@@ -181,7 +188,7 @@ final customerRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.tracking,
         name: 'tracking',
         builder: (context, state) {
-          final bookingId = state.pathParameters['bookingId'] ?? 'CH-4829';
+          final bookingId = state.pathParameters['bookingId'] ?? '';
           return BookingTrackingPage(bookingId: bookingId);
         },
       ),
@@ -223,11 +230,38 @@ final customerRouterProvider = Provider<GoRouter>((ref) {
         name: 'supportChat',
         builder: (context, state) => const ChatbotPage(),
       ),
+      GoRoute(
+        path: AppRoutes.supportCreateTicket,
+        name: 'supportCreateTicket',
+        builder: (context, state) => const CreateTicketPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.supportTicketDetail,
+        name: 'supportTicketDetail',
+        builder: (context, state) {
+          final ticketId = state.pathParameters['ticketId'] ?? '';
+          final extra = state.extra;
+          return TicketDetailPage(
+            ticketId: ticketId,
+            initialTicket: extra is SupportTicket ? extra : null,
+          );
+        },
+      ),
       // Worker routes (role-guarded)
       GoRoute(
         path: AppRoutes.workerHome,
         name: 'workerHome',
         builder: (context, state) => const WorkerHomePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.workerJobs,
+        name: 'workerJobs',
+        builder: (context, state) => const WorkerJobsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.workerSchedule,
+        name: 'workerSchedule',
+        builder: (context, state) => const WorkerSchedulePage(),
       ),
       GoRoute(
         path: AppRoutes.workerAvailability,
@@ -251,6 +285,16 @@ final customerRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.workerProfile,
         name: 'workerProfile',
         builder: (context, state) => const WorkerProfilePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.workerSupport,
+        name: 'workerSupport',
+        builder: (context, state) => const WorkerSupportPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.workerNotifications,
+        name: 'workerNotifications',
+        builder: (context, state) => const WorkerNotificationsPage(),
       ),
     ],
     errorBuilder: (context, state) => RouteErrorPage(

@@ -1,7 +1,7 @@
-// Clean House AI Support Edge Function
+// Clean House AI Support Edge Function (Groq)
 // Deploy: supabase functions deploy clean-house-chat
-// Required secret: supabase secrets set AI_PROVIDER_API_KEY=<your-key>
-// Optional env: AI_MODEL (default: gemini-2.5-flash)
+// Required secret: supabase secrets set AI_PROVIDER_API_KEY=<your-groq-api-key>
+// Optional env: AI_MODEL (default: openai/gpt-oss-20b)
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -42,10 +42,107 @@ STRICT GROUNDING RULES:
 - ONLY describe services, procedures, and policies listed above.
 - Do NOT invent prices, availability, discounts, promo codes, or booking confirmations.
 - Pest Control and AC Cleaning are NOT confirmed in the service catalogue; if asked, explicitly state they are currently unavailable/unconfirmed.
-- If asked about a specific booking status, team location, or rescheduling (e.g. "Where is my cleaning team?"), explain that you cannot look up private booking records in chat without verified authorization and direct the user to the Tracking / Support section with their booking code.
+- For human assistance, payment disputes, service complaints, or booking issues, direct customers to Help -> Create Ticket (or My Support Tickets to track and reply to existing tickets).
+- If asked about a specific booking status, team location, or rescheduling (e.g. "Where is my cleaning team?"), explain that you cannot look up private booking records in chat without verified authorization and direct the user to Help -> Track Booking by Code with their booking reference.
 - If information is not in this knowledge base, clearly state that it is unavailable rather than guessing.
 - Keep answers concise, helpful, and plain text.
 `.trim();
+
+async function fetchApprovedContext(queryText: string): Promise<string> {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!supabaseUrl || !supabaseAnonKey) return "";
+
+  const headers = {
+    apikey: supabaseAnonKey,
+    Authorization: `Bearer ${supabaseAnonKey}`,
+    "Content-Type": "application/json",
+  };
+
+  try {
+    const ragRes = await fetch(
+      `${supabaseUrl}/rest/v1/rpc/search_knowledge_base`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ p_query: queryText, p_limit: 8 }),
+      },
+    );
+
+    if (ragRes.ok) {
+      const chunks = await ragRes.json() as Array<{
+        source_type: string;
+        title: string;
+        content: string;
+      }>;
+      if (chunks.length > 0) {
+        return "RETRIEVED KNOWLEDGE BASE CONTEXT (RANKED):\n" +
+          chunks.map((c, idx) =>
+            `[${idx + 1}] (${c.source_type.toUpperCase()}) ${c.title}: ${c.content}`
+          ).join("\n");
+      }
+    }
+
+    const [servicesRes, faqsRes, policiesRes] = await Promise.all([
+      fetch(
+        `${supabaseUrl}/rest/v1/services?select=title,base_price_paise,duration_minutes&is_active=eq.true`,
+        { headers },
+      ),
+      fetch(
+        `${supabaseUrl}/rest/v1/faqs?select=question,answer&is_published=eq.true&order=display_order.asc&limit=20`,
+        { headers },
+      ),
+      fetch(
+        `${supabaseUrl}/rest/v1/policies?select=title,summary&is_published=eq.true&limit=10`,
+        { headers },
+      ),
+    ]);
+
+    const parts: string[] = [];
+    if (servicesRes.ok) {
+      const services = await servicesRes.json() as Array<{
+        title: string;
+        base_price_paise: number;
+        duration_minutes: number;
+      }>;
+      if (services.length > 0) {
+        parts.push(
+          "LIVE ACTIVE SERVICES:\n" +
+            services.map((s) =>
+              `- ${s.title} (${s.duration_minutes} mins, INR ${(s.base_price_paise / 100).toFixed(0)})`
+            ).join("\n"),
+        );
+      }
+    }
+    if (faqsRes.ok) {
+      const faqs = await faqsRes.json() as Array<{
+        question: string;
+        answer: string;
+      }>;
+      if (faqs.length > 0) {
+        parts.push(
+          "PUBLISHED FAQS:\n" +
+            faqs.map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n"),
+        );
+      }
+    }
+    if (policiesRes.ok) {
+      const policies = await policiesRes.json() as Array<{
+        title: string;
+        summary: string;
+      }>;
+      if (policies.length > 0) {
+        parts.push(
+          "APPROVED POLICIES:\n" +
+            policies.map((p) => `- ${p.title}: ${p.summary}`).join("\n"),
+        );
+      }
+    }
+    return parts.join("\n\n");
+  } catch {
+    return "";
+  }
+}
 
 function checkRateLimit(clientKey: string): boolean {
   const now = Date.now();
@@ -113,15 +210,20 @@ Deno.serve(async (req: Request) => {
     );
   }
 
-  const model = Deno.env.get("AI_MODEL") ?? "gemini-2.5-flash";
-  const endpoint =
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const model = Deno.env.get("AI_MODEL") ?? "openai/gpt-oss-20b";
+  const endpoint = "https://api.groq.com/openai/v1/chat/completions";
 
   const rawHistory = Array.isArray(payload.history)
     ? payload.history.slice(-MAX_HISTORY_ITEMS)
     : [];
 
-  const contents = [
+  const dynamicContext = await fetchApprovedContext(rawMessage);
+  const systemPrompt = dynamicContext
+    ? `${CLEAN_HOUSE_KNOWLEDGE_BASE}\n\n${dynamicContext}`
+    : CLEAN_HOUSE_KNOWLEDGE_BASE;
+
+  const messages = [
+    { role: "system", content: systemPrompt },
     ...rawHistory
       .filter((h): h is { role: string; content: string } =>
         typeof h === "object" &&
@@ -129,10 +231,10 @@ Deno.serve(async (req: Request) => {
         typeof (h as { content?: unknown }).content === "string"
       )
       .map((h) => ({
-        role: h.role === "assistant" ? "model" : "user",
-        parts: [{ text: h.content.slice(0, MAX_MESSAGE_LENGTH) }],
+        role: h.role === "assistant" ? "assistant" : "user",
+        content: h.content.slice(0, MAX_MESSAGE_LENGTH),
       })),
-    { role: "user", parts: [{ text: rawMessage }] },
+    { role: "user", content: rawMessage },
   ];
 
   const controller = new AbortController();
@@ -141,17 +243,16 @@ Deno.serve(async (req: Request) => {
   try {
     const providerRes = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
       signal: controller.signal,
       body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: CLEAN_HOUSE_KNOWLEDGE_BASE }],
-        },
-        contents,
-        generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 400,
-        },
+        model,
+        messages,
+        temperature: 0.2,
+        max_tokens: 400,
       }),
     });
 
@@ -163,7 +264,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const data = await providerRes.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    const reply = data?.choices?.[0]?.message?.content?.trim();
     if (!reply) {
       return jsonResponse({ error: "Empty response from AI provider" }, 502);
     }

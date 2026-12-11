@@ -125,12 +125,12 @@ flutter run -d chrome \
 - `themeModeProvider` (`apps/customer_app`) and `adminThemeModeProvider` (`apps/admin_web`) update `MaterialApp.router` live using Stitch-derived `ChTheme.light()` and `ChTheme.dark()`.
 
 ### AI Support Chatbot & Edge Function Deployment
-- **Flow:** `ChatbotPage` -> `ChatRepository` -> `Supabase.instance.client.functions.invoke('clean-house-chat')` -> `supabase/functions/clean-house-chat/index.ts` -> AI Provider API.
+- **Flow:** `ChatbotPage` -> `ChatRepository` -> `Supabase.instance.client.functions.invoke('clean-house-chat')` -> `supabase/functions/clean-house-chat/index.ts` -> Postgres RAG (`search_knowledge_base` over `services`, `packages`, `faqs`, `policies`) -> Groq Chat Completions API.
 - **Knowledge Grounding:** Restricted to confirmed residential cleaning categories (`Regular Home`, `Deep`, `Kitchen`, `Bathroom`, `Sofa & Upholstery`, `Carpet & Rug`, `Window`, and `Service Packages`). Unconfirmed categories (such as Pest Control or AC Cleaning) and unauthorized booking lookups are explicitly refused.
-- **AI Provider & Estimated Cost:** Configured for **Google Gemini 2.5 Flash** (`gemini-2.5-flash` via `AI_PROVIDER_API_KEY` server-side secret). At typical support volume (~600 input + ~200 output tokens/turn), Gemini 2.5 Flash is available with a free tier in Google AI Studio and low pay-as-you-go token pricing (~$0.0005–$0.001 per conversation turn depending on current Google AI pricing).
+- **AI Provider & Estimated Cost:** Configured for **Groq** (`openai/gpt-oss-20b` via `AI_PROVIDER_API_KEY` server-side secret, overridable with `AI_MODEL`). Groq provides ultra-low-latency inference with a free developer tier and low pay-as-you-go token pricing (~$0.075/1M input tokens, ~$0.30/1M output tokens).
 - **Deploy Edge Function & Secrets:**
   ```bash
-  supabase secrets set AI_PROVIDER_API_KEY=your-gemini-api-key
+  supabase secrets set AI_PROVIDER_API_KEY=your-groq-api-key
   supabase functions deploy clean-house-chat
   ```
 - **Known Limitations:** Without `SUPABASE_URL` and `SUPABASE_ANON_KEY` passed via `--dart-define` (and `AI_PROVIDER_API_KEY` set on Supabase), the chat UI displays a clear configuration error with retry support rather than faking responses.
