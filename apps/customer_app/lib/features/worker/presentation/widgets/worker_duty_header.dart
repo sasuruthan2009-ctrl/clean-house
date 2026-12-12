@@ -118,7 +118,9 @@ class WorkerDutyHeader extends ConsumerWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  onDuty ? 'On Duty' : 'Off Duty',
+                  profileAsync.isLoading && worker == null
+                      ? 'Checking...'
+                      : (onDuty ? 'On Duty' : 'Off Duty'),
                   style: ChTypography.labelSmall(
                     color: onDuty ? sageFg : scheme.onSurfaceVariant,
                   ),

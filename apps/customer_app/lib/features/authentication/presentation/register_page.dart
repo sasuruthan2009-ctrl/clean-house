@@ -261,7 +261,39 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                             : const Text('Create Account'),
                       ),
                     ),
-                    const SizedBox(height: ChSpacing.gutterMd),
+                    const SizedBox(height: ChSpacing.gutterSm),
+                    SizedBox(
+                      height: 50,
+                      child: OutlinedButton.icon(
+                        onPressed: _isLoading
+                            ? null
+                            : () async {
+                                setState(() {
+                                  _isLoading = true;
+                                  _errorText = null;
+                                });
+                                try {
+                                  await ref
+                                      .read(authSessionProvider.notifier)
+                                      .signInWithGoogle();
+                                } on AppFailure catch (e) {
+                                  if (mounted) {
+                                    setState(() => _errorText = e.message);
+                                  }
+                                } finally {
+                                  if (mounted) {
+                                    setState(() => _isLoading = false);
+                                  }
+                                }
+                              },
+                        style: OutlinedButton.styleFrom(
+                          shape: const StadiumBorder(),
+                        ),
+                        icon: const Icon(Icons.g_mobiledata_rounded, size: 26),
+                        label: const Text('Continue with Google'),
+                      ),
+                    ),
+                    const SizedBox(height: ChSpacing.gutterSm),
                     SizedBox(
                       height: 50,
                       child: OutlinedButton(

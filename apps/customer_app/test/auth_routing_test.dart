@@ -68,6 +68,9 @@ class _FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> signInWithGoogle() async {}
+
+  @override
   Future<void> requestPasswordReset(String email) async {}
 
   @override

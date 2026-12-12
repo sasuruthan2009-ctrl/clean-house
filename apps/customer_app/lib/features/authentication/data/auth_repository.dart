@@ -1,4 +1,5 @@
 import 'package:clean_house_core/clean_house_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/auth_models.dart';
@@ -16,6 +17,7 @@ abstract interface class AuthRepository {
     required String password,
     String? fullName,
   });
+  Future<void> signInWithGoogle();
   Future<void> requestPasswordReset(String email);
   Future<AuthSessionState> activateGuestSession();
   Future<void> signOut();
@@ -144,6 +146,30 @@ class SupabaseAuthRepository implements AuthRepository {
       rethrow;
     } catch (e, st) {
       throw AuthErrorMapper.map(e, stackTrace: st);
+    }
+  }
+
+  @override
+  Future<void> signInWithGoogle() async {
+    if (!_hasClient) {
+      throw const NetworkFailure(
+        'Unable to connect. Please check your internet connection and try again.',
+      );
+    }
+    try {
+      final launched = await Supabase.instance.client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: kIsWeb ? null : 'io.supabase.cleanhouse://login-callback/',
+      );
+      if (!launched) {
+        throw const UnknownFailure(
+          'Something went wrong. Please try again later.',
+        );
+      }
+    } catch (e) {
+      if (e is AppFailure) rethrow;
+      AppLogger.warning('Google sign-in failed: $e');
+      throw AuthErrorMapper.map(e);
     }
   }
 

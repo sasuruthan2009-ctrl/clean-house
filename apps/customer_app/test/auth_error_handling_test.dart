@@ -24,6 +24,9 @@ class _FakeAuthRepository implements AuthRepository {
       const AuthSessionState.guest();
 
   @override
+  Future<void> signInWithGoogle() async {}
+
+  @override
   Future<void> requestPasswordReset(String email) async {}
 
   @override

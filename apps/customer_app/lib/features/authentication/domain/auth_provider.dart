@@ -70,6 +70,10 @@ class AuthNotifier extends Notifier<AuthSessionState> {
     return next;
   }
 
+  Future<void> signInWithGoogle() async {
+    await ref.read(authRepositoryProvider).signInWithGoogle();
+  }
+
   Future<void> continueAsGuest() async {
     state = await ref.read(authRepositoryProvider).activateGuestSession();
   }
